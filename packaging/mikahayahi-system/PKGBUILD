@@ -1,0 +1,70 @@
+# Maintainer: Ry2X
+
+pkgname=mikahayahi-system
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='System-wide greetd remote login, udev, and maintenance timers for Mikahayahi'
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=(
+    'systemd'
+    'greetd'
+    'greetd-regreet'
+    'hyprland'
+    'jq'
+    'pipewire'
+    'pipewire-pulse'
+    'wireplumber'
+    'libpulse'
+    'util-linux'
+    'dbus'
+    'sunshine'
+)
+optdepends=(
+    'rkhunter: weekly rootkit scan timer'
+    'rate-mirrors: CachyOS mirrorlist update timer'
+    'paru: AUR cache pruning in system-maintenance'
+)
+backup=(
+    'etc/greetd/config.remote-login.toml'
+    'etc/greetd/mikahayahi-regreet.toml'
+    'etc/greetd/hyprland.lua'
+    'etc/greetd/sunshine.conf'
+    'etc/greetd/sunshine-apps.json'
+    'usr/share/backgrounds/greeter.png'
+)
+install=mikahayahi-system.install
+
+_sys_dir="$startdir/../../system"
+
+package() {
+    # Executables
+    install -Dm755 "$_sys_dir/usr/bin/mikahayahi-greeter" "$pkgdir/usr/bin/mikahayahi-greeter"
+    install -Dm755 "$_sys_dir/usr/bin/mikahayahi-login-stream" "$pkgdir/usr/bin/mikahayahi-login-stream"
+    install -Dm755 "$_sys_dir/usr/bin/system-maintenance.sh" "$pkgdir/usr/bin/system-maintenance.sh"
+    install -Dm755 "$_sys_dir/usr/bin/update-cachyos-mirrors.sh" "$pkgdir/usr/bin/update-cachyos-mirrors.sh"
+
+    # udev, sysusers, tmpfiles
+    install -Dm644 "$_sys_dir/etc/udev/rules.d/70-mikahayahi-login.rules" \
+        "$pkgdir/usr/lib/udev/rules.d/70-mikahayahi-login.rules"
+    install -Dm644 "$_sys_dir/usr/lib/sysusers.d/mikahayahi-system.conf" \
+        "$pkgdir/usr/lib/sysusers.d/mikahayahi-system.conf"
+    install -Dm644 "$_sys_dir/usr/lib/tmpfiles.d/mikahayahi-system.conf" \
+        "$pkgdir/usr/lib/tmpfiles.d/mikahayahi-system.conf"
+
+    # systemd system units
+    for unit in "$_sys_dir"/etc/systemd/system/*; do
+        install -Dm644 "$unit" "$pkgdir/usr/lib/systemd/system/$(basename "$unit")"
+    done
+
+    # greetd configs (stage config.toml as config.remote-login.toml and use mikahayahi-regreet.toml to avoid greetd-regreet file conflict)
+    install -Dm644 "$_sys_dir/etc/greetd/config.toml" "$pkgdir/etc/greetd/config.remote-login.toml"
+    install -Dm644 "$_sys_dir/etc/greetd/regreet.toml" "$pkgdir/etc/greetd/mikahayahi-regreet.toml"
+    install -Dm644 "$_sys_dir/etc/greetd/hyprland.lua" "$pkgdir/etc/greetd/hyprland.lua"
+    install -Dm644 "$_sys_dir/etc/greetd/sunshine.conf" "$pkgdir/etc/greetd/sunshine.conf"
+    install -Dm644 "$_sys_dir/etc/greetd/sunshine-apps.json" "$pkgdir/etc/greetd/sunshine-apps.json"
+
+    # Default greeter background
+    install -Dm644 "$_sys_dir/usr/share/backgrounds/greeter.png" \
+        "$pkgdir/usr/share/backgrounds/greeter.png"
+}

@@ -1,0 +1,33 @@
+# Maintainer: Ry2X
+
+pkgname=mikahayahi-remote-desktop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Hyprland / Sunshine remote desktop display controller for Mikahayahi'
+arch=('x86_64')
+license=('GPL-3.0-or-later')
+depends=('glibc' 'gcc-libs' 'hyprland' 'sunshine')
+makedepends=('cargo')
+options=('!lto')
+
+_repo_dir="$startdir/../.."
+
+build() {
+    local manifest="$_repo_dir/lib/mikahayahi-remote-desktop/Cargo.toml"
+    cargo build --release --locked \
+        --manifest-path "$manifest" \
+        --target-dir "$srcdir/target"
+}
+
+check() {
+    local manifest="$_repo_dir/lib/mikahayahi-remote-desktop/Cargo.toml"
+    cargo test --locked \
+        --manifest-path "$manifest" \
+        --target-dir "$srcdir/target"
+}
+
+package() {
+    install -Dm755 \
+        "$srcdir/target/release/mikahayahi-remote-desktop" \
+        "$pkgdir/usr/bin/mikahayahi-remote-desktop"
+}
