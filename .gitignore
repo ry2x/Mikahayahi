@@ -1,0 +1,25 @@
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+__pycache__/
+*.pyc
+
+# Generated Matugen outputs inside Stow-linked config dirs
+base/.config/kitty/matugen/
+base/.config/rofi/matugen/
+base/.config/hypr/matugen/
+base/.config/hypr/hyprlock/matugen/
+base/.config/Kvantum/matugen/
+base/.config/hyprbind/hyprbind-theme.css
+base/.config/gtk-3.0/gtk.css
+base/.config/gtk-4.0/gtk.css
+base/.config/cava/config
+
+# Rust & PKGBUILD build outputs
+lib/mikahayahi-remote-desktop/target/
+packaging/*/src/
+packaging/*/pkg/
+packaging/*/*.pkg.tar.*
+packaging/*/.SRCINFO

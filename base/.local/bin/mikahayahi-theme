@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Ry2X
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -euo pipefail
+
+WALLPAPER_DIR="${MIKAHAYAHI_WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+MATUGEN_CONFIG="${MATUGEN_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/matugen/config.toml}"
+THEME_HOOKS_DIR="${MIKAHAYAHI_THEME_HOOKS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mikahayahi/theme-hooks.d}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/mikahayahi/theme"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}/mikahayahi-theme-$UID"
+CURRENT_FILE="$STATE_DIR/current-wallpaper"
+BACKGROUND_LINK="$HOME/.local/share/bg"
+LOCK_FILE="$RUNTIME_DIR/lock"
+
+usage() {
+    cat <<'EOF'
+Usage:
+  mikahayahi-theme set FILE
+  mikahayahi-theme random
+  mikahayahi-theme refresh
+  mikahayahi-theme status
+EOF
+}
+
+notify_err() {
+    local msg="$1"
+    printf 'mikahayahi-theme: %s\n' "$msg" >&2
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -e -u critical -a "Mikahayahi" "Theme Error" "$msg" || true
+    fi
+}
+
+die() {
+    notify_err "$1"
+    exit 1
+}
+
+require_cmd() {
+    command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
+}
+
+atomic_write() {
+    local dest="$1"
+    local value="$2"
+    local tmp="${dest}.tmp.$$"
+    printf '%s\n' "$value" >"$tmp" && mv -f "$tmp" "$dest"
+}
+
+read_current_wallpaper() {
+    if [[ -s "$CURRENT_FILE" ]]; then
+        IFS= read -r wp <"$CURRENT_FILE"
+        printf '%s\n' "$wp"
+    elif [[ -L "$BACKGROUND_LINK" ]]; then
+        readlink -f -- "$BACKGROUND_LINK"
+    else
+        die "No current wallpaper recorded"
+    fi
+}
+
+pick_random_wallpaper() {
+    local current="${1:-}"
+    local -a candidates=()
+    local file
+
+    [[ -d "$WALLPAPER_DIR" ]] || die "Wallpaper directory not found: $WALLPAPER_DIR"
+
+    while IFS= read -r -d '' file; do
+        [[ "$file" == "$current" ]] && continue
+        candidates+=("$file")
+    done < <(
+        find -L "$WALLPAPER_DIR" -type f \
+            \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.jxl' \) \
+            -print0
+    )
+
+    if (( ${#candidates[@]} == 0 )); then
+        [[ -n "$current" && -f "$current" ]] && { printf '%s\n' "$current"; return 0; }
+        die "No wallpapers found in $WALLPAPER_DIR"
+    fi
+
+    printf '%s\n' "${candidates[RANDOM % ${#candidates[@]}]}"
+}
+
+run_hooks() {
+    local wallpaper="$1"
+    local hook
+
+    [[ -d "$THEME_HOOKS_DIR" ]] || return 0
+
+    while IFS= read -r hook; do
+        [[ -n "$hook" ]] || continue
+        THEME_MODE="dark" THEME_WALLPAPER="$wallpaper" "$hook" || \
+            printf 'mikahayahi-theme: hook failed: %s\n' "$hook" >&2
+    done < <(find -L "$THEME_HOOKS_DIR" -maxdepth 1 -type f -executable 2>/dev/null | sort)
+}
+
+apply_theme() {
+    local wallpaper="$1"
+    local set_wallpaper="$2"
+
+    [[ -f "$wallpaper" ]] || die "Wallpaper file not found: $wallpaper"
+    wallpaper="$(readlink -f -- "$wallpaper")"
+
+    require_cmd matugen
+    mkdir -p "$STATE_DIR" "$RUNTIME_DIR" "$(dirname "$BACKGROUND_LINK")"
+
+    exec 9>"$LOCK_FILE"
+    flock 9
+
+    ln -sfn "$wallpaper" "$BACKGROUND_LINK"
+    atomic_write "$CURRENT_FILE" "$wallpaper"
+
+    if [[ "$set_wallpaper" == "1" ]] && command -v awww >/dev/null 2>&1; then
+        awww img "$wallpaper" \
+            --transition-type grow \
+            --transition-pos 0.5,0.5 \
+            --transition-fps 60 \
+            --transition-duration 0.8 || true
+    fi
+
+    if [[ -f "$MATUGEN_CONFIG" ]]; then
+        matugen -c "$MATUGEN_CONFIG" image "$wallpaper" -m dark --source-color-index 0 </dev/null >/dev/null || \
+            die "matugen failed for $wallpaper"
+    else
+        matugen image "$wallpaper" -m dark --source-color-index 0 </dev/null >/dev/null || \
+            die "matugen failed for $wallpaper"
+    fi
+
+    run_hooks "$wallpaper"
+}
+
+cmd="${1:-}"
+case "$cmd" in
+    -h|--help|"")
+        usage
+        exit 0
+        ;;
+    set)
+        (( $# == 2 )) || die "Expected wallpaper file path"
+        apply_theme "$2" 1
+        ;;
+    random)
+        current=""
+        [[ -s "$CURRENT_FILE" ]] && IFS= read -r current <"$CURRENT_FILE" || true
+        next_wp="$(pick_random_wallpaper "$current")"
+        apply_theme "$next_wp" 1
+        ;;
+    refresh)
+        current="$(read_current_wallpaper)"
+        apply_theme "$current" 0
+        ;;
+    status)
+        current=""
+        [[ -s "$CURRENT_FILE" ]] && IFS= read -r current <"$CURRENT_FILE" || true
+        printf 'mode=dark\nwallpaper=%s\n' "$current"
+        ;;
+    *)
+        usage >&2
+        exit 1
+        ;;
+esac

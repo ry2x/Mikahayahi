@@ -1,0 +1,16 @@
+{
+    "mode": "dark",
+    "bgPanel": "{{colors.surface_container_low.default.hex}}",
+    "bgCard": "{{colors.surface_container_high.default.hex}}",
+    "bgElevated": "{{colors.surface_container_highest.default.hex}}",
+    "bgControl": "{{colors.secondary_container.default.hex}}",
+    "border": "{{colors.outline_variant.default.hex}}",
+    "track": "{{colors.surface_container_highest.default.hex}}",
+    "accent": "{{colors.primary.default.hex}}",
+    "accentSubtle": "{{colors.primary_fixed_dim.default.hex}}",
+    "fgOnAccent": "{{colors.on_primary.default.hex}}",
+    "fg": "{{colors.on_surface.default.hex}}",
+    "fgMuted": "{{colors.on_surface_variant.default.hex}}",
+    "danger": "{{colors.error.default.hex}}",
+    "fgOnDanger": "{{colors.on_error.default.hex}}"
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Restore wallpaper and refresh Mikahayahi Dark theme
+PartOf=graphical-session.target
+After=graphical-session.target awww-daemon.service
+Wants=awww-daemon.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c 'for _ in {1..30}; do awww query >/dev/null 2>&1 && break; sleep 0.1; done; awww restore && %h/.local/bin/mikahayahi-theme refresh'
+
+[Install]
+WantedBy=graphical-session.target

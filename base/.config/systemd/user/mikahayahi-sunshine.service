@@ -1,0 +1,12 @@
+[Unit]
+Description=Sunshine for the Mikahayahi remote desktop
+After=graphical-session.target xdg-desktop-portal.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStartPre=%h/.local/bin/remote-desktop.sh --restore
+ExecStartPre=%h/.local/bin/remote-desktop.sh --prepare
+ExecStart=%h/.local/bin/remote-desktop.sh --serve
+ExecStopPost=%h/.local/bin/remote-desktop.sh --restore
+Restart=on-failure
+RestartSec=5s

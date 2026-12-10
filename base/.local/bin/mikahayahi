@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Ry2X
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -euo pipefail
+
+KAMIMUSUBI_DIR="${KAMIMUSUBI_DIR:-$HOME/Profile/Kamimusubi}"
+SCRIPT_PATH="$(readlink -f -- "${BASH_SOURCE[0]}")"
+REPO_DIR="$(cd "$(dirname "$SCRIPT_PATH")/../../.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: mikahayahi <command> [args...]
+
+Commands:
+    theme <set FILE|random|refresh|status>           Apply or inspect Dark theme
+    shell <restart|reload|status>                    Control Kamimusubi Quickshell service
+    ipc <target> <function> [args...]                Call Kamimusubi IPC handler
+    pkg <build|install|remove|status> [target]       Manage Arch PKGBUILDs (system | remote-desktop | all)
+    cleanup-legacy [--apply] [--system]              Inspect or remove legacy Ryprland non-Stow files
+    set greeter-background IMAGE                     Change the login screen background (uses sudo)
+EOF
+}
+
+resolve_pkg_targets() {
+    local target="${1:-all}"
+    case "$target" in
+        all)
+            printf '%s\n' mikahayahi-remote-desktop mikahayahi-system
+            ;;
+        remote-desktop|mikahayahi-remote-desktop)
+            printf '%s\n' mikahayahi-remote-desktop
+            ;;
+        system|mikahayahi-system)
+            printf '%s\n' mikahayahi-system
+            ;;
+        *)
+            printf 'Unknown package target: %s (expected: system, remote-desktop, or all)\n' "$target" >&2
+            exit 1
+            ;;
+    esac
+}
+
+run_pkg() {
+    local action="${1:-status}"
+    local target="${2:-all}"
+    local -a pkgs=()
+    mapfile -t pkgs < <(resolve_pkg_targets "$target")
+
+    case "$action" in
+        build)
+            for p in "${pkgs[@]}"; do
+                printf '==> Building %s\n' "$p"
+                (cd "$REPO_DIR/packaging/$p" && makepkg -f)
+            done
+            ;;
+        install)
+            for p in "${pkgs[@]}"; do
+                printf '==> Building & installing %s\n' "$p"
+                (cd "$REPO_DIR/packaging/$p" && makepkg -sif)
+            done
+            ;;
+        remove)
+            local -a installed=()
+            for p in "${pkgs[@]}"; do
+                pacman -Qq "$p" >/dev/null 2>&1 && installed+=("$p")
+            done
+            if (( ${#installed[@]} == 0 )); then
+                printf 'None of the selected Mikahayahi packages are installed.\n'
+                return 0
+            fi
+            exec sudo pacman -Rns "${installed[@]}"
+            ;;
+        status)
+            for p in "${pkgs[@]}"; do
+                if pacman -Qi "$p" >/dev/null 2>&1; then
+                    pacman -Qi "$p" | grep -E '^(Name|Version|Installed Size|Install Date)'
+                    echo "---"
+                else
+                    printf '%s: not installed\n' "$p"
+                fi
+            done
+            ;;
+        *)
+            printf 'Unknown pkg action: %s (expected: build, install, remove, status)\n' "$action" >&2
+            exit 1
+            ;;
+    esac
+}
+
+case "${1:-}" in
+    ""|-h|--help)
+        usage
+        exit 0
+        ;;
+    theme)
+        shift
+        exec mikahayahi-theme "$@"
+        ;;
+    shell)
+        shift
+        case "${1:-}" in
+            restart)
+                exec systemctl --user restart kamimusubi.service
+                ;;
+            reload)
+                exec qs ipc -p "$KAMIMUSUBI_DIR" call shell reload
+                ;;
+            status)
+                exec systemctl --user status kamimusubi.service --no-pager
+                ;;
+            *)
+                printf 'Unknown shell subcommand: %s\n' "${1:-}" >&2
+                exit 1
+                ;;
+        esac
+        ;;
+    ipc)
+        shift
+        exec qs ipc -p "$KAMIMUSUBI_DIR" call "$@"
+        ;;
+    pkg)
+        shift
+        run_pkg "$@"
+        ;;
+    cleanup-legacy)
+        shift
+        exec bash "$REPO_DIR/scripts/cleanup-ryprland-legacy.sh" "$@"
+        ;;
+    set)
+        shift
+        case "${1:-}" in
+            greeter-background)
+                shift
+                exec bash "$REPO_DIR/scripts/set-greeter-background.sh" "$@"
+                ;;
+            *)
+                printf 'Unknown set target: %s\n' "${1:-}" >&2
+                exit 1
+                ;;
+        esac
+        ;;
+    *)
+        printf 'Unknown command: %s\n' "$1" >&2
+        usage >&2
+        exit 1
+        ;;
+esac

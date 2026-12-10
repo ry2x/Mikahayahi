@@ -1,0 +1,92 @@
+#  ┳┳┓┏┓┏┳┓┳┳┏┓┏┓┳┓
+#  ┃┃┃┣┫ ┃ ┃┃┃┓┣ ┃┃
+#  ┛ ┗┛┗ ┻ ┗┛┗┛┗┛┛┗
+#
+# Global Configs
+[config]
+version_check = false
+
+# Templates
+# Kitty
+[templates.kitty]
+input_path = '~/.config/matugen/templates/matugen-kitty.conf'
+output_path = '~/.config/kitty/matugen/colors-matugen.conf'
+
+# Bat
+[templates.bat]
+input_path = '~/.config/matugen/templates/matugen-bat-colors.tmTheme'
+output_path = '~/.config/bat/themes/matugen-bat-colors.tmTheme'
+
+# Sonora
+[templates.sonora]
+input_path = '~/.config/matugen/templates/matugen-sonora.json'
+output_path = '~/.config/sonora/themes/matugen.json'
+
+# Vesktop / Vencord QuickCSS (automatically reloaded by Vencord)
+[templates.vesktop]
+input_path = '~/.config/matugen/templates/matugen-vesktop.css'
+output_path = '~/.config/vesktop/settings/quickCss.css'
+
+# Rofi
+[templates.rofi]
+input_path = '~/.config/matugen/templates/matugen-rofi.rasi'
+output_path = '~/.config/rofi/matugen/matugen-rofi.rasi'
+
+# Hyprland (above 0.5.5)
+[templates.hyprland]
+input_path = '~/.config/matugen/templates/matugen-hyprland.lua'
+output_path = '~/.config/hypr/matugen/matugen-hyprland.lua'
+
+# Hyprlock
+[templates.hyprlock]
+input_path = '~/.config/matugen/templates/matugen-hyprlock.conf'
+output_path = '~/.config/hypr/hyprlock/matugen/matugen-hyprlock.conf'
+
+# HyprBind
+[templates.hyprbind]
+input_path = '~/.config/matugen/templates/hyprbind-theme.css'
+output_path = '~/.config/hyprbind/hyprbind-theme.css'
+
+# Gtk3
+[templates.gtk3]
+input_path = '~/.config/matugen/templates/matugen-gtk.css'
+output_path = '~/.config/gtk-3.0/gtk.css'
+
+# Gtk4
+[templates.gtk4]
+input_path = '~/.config/matugen/templates/matugen-gtk.css'
+output_path = '~/.config/gtk-4.0/gtk.css'
+
+# Kvantum
+[templates.kvantum]
+input_path = '~/.config/matugen/templates/matugen.kvconfig'
+output_path = '~/.config/Kvantum/matugen/matugen.kvconfig'
+
+[templates.kvantum-svg]
+input_path = '~/.config/matugen/templates/matugen.svg'
+output_path = '~/.config/Kvantum/matugen/matugen.svg'
+
+# Cava
+[templates.cava]
+input_path = '~/.config/matugen/templates/matugen-cava'
+output_path = '~/.config/cava/config'
+
+# Zen
+[templates.zen]
+input_path = '~/.config/matugen/templates/zen-userchrome.css'
+output_path = '~/.config/ry2x/zen.css'
+
+# Zathura
+[templates.zathura]
+input_path = '~/.config/matugen/templates/matugen-zathurarc'
+output_path = '~/.config/zathura/matugen-zathurarc'
+
+# Hyprcrop
+[templates.hyprcrop]
+input_path = '~/.config/matugen/templates/matugen-hyprcrop.toml'
+output_path = '~/.config/hyprcrop/config.toml'
+
+# Kamimusubi (Quickshell)
+[templates.kamimusubi]
+input_path = '~/.config/matugen/templates/matugen-kamimusubi.json'
+output_path = '~/.cache/kamimusubi/theme.json'

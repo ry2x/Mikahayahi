@@ -1,0 +1,48 @@
+-- Keybinds for window management
+local P = require("modules.constants")
+local mod = P.mod
+
+local F = require("modules.utils")
+local killActiveProcess = F.killActiveProcess
+
+-- drag window
+hl.bind(mod .. "+ mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window" })
+
+-- resize window
+hl.bind(mod .. "+ mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
+
+-- move and focus windows
+for i = 1, 4 do
+    local keys = { "Left", "Right", "Up", "Down" }
+    local directions = { "l", "r", "u", "d" }
+
+    -- move window
+    hl.bind(mod .. "+ SHIFT + " .. keys[i], hl.dsp.window.move({ direction = directions[i] }),
+        { description = "Move window " .. keys[i] })
+
+    -- move focus
+    hl.bind(mod .. "+ " .. keys[i], hl.dsp.focus({ direction = directions[i] }),
+        { description = "Move focus " .. keys[i] })
+end
+
+hl.bind(mod .. " + mouse_down", hl.dsp.focus({ direction = "left" }),
+    { description = "Switch to workspace +1" })
+hl.bind(mod .. " + mouse_up", hl.dsp.focus({ direction = "right" }),
+    { description = "Switch to workspace -1" })
+
+-- swap columns
+hl.bind(mod .. "+ MOD3 + Left", hl.dsp.window.swap({ direction = "l" }), { description = "Swap column left" })
+hl.bind(mod .. "+ MOD3 + Right", hl.dsp.window.swap({ direction = "r" }), { description = "Swap column right" })
+
+-- cycle windows
+hl.bind(mod .. "+ TAB", hl.dsp.window.cycle_next(), { description = "Cycle windows" })
+
+-- kill window
+hl.bind(mod .. "+ C", hl.dsp.window.close(), { description = "Kill window" })
+
+-- kill active window's process
+hl.bind(mod .. "+ SHIFT + C", killActiveProcess, { description = "Kill active window process" })
+
+-- toggle floating and fullscreen
+hl.bind(mod .. "+ F", hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Toggle fullscreen" })
+hl.bind(mod .. "+ SHIFT +F", hl.dsp.window.float(), { description = "Toggle floating" })
