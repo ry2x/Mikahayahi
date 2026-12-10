@@ -8,8 +8,8 @@ local captures = {
     { mod .. "+SHIFT + S", "hyprcrop freeze",     "Clipping screen" },
     { "Print",             "hyprcrop all",        "Capture area" },
 
-    -- record screen
-    { mod .. "+ALT + R",   "mikahayahi ipc record toggle", "Record region (no sound)" },
+    -- record screen (uses Kamimusubi config.json audio preference)
+    { mod .. " + ALT + R", "mikahayahi ipc record toggle", "Record region" },
 }
 
 for _, capture in ipairs(captures) do

@@ -26,9 +26,9 @@ for i = 1, 4 do
 end
 
 hl.bind(mod .. " + mouse_down", hl.dsp.focus({ direction = "left" }),
-    { description = "Switch to workspace +1" })
+    { description = "Focus window left" })
 hl.bind(mod .. " + mouse_up", hl.dsp.focus({ direction = "right" }),
-    { description = "Switch to workspace -1" })
+    { description = "Focus window right" })
 
 -- swap columns
 hl.bind(mod .. "+ MOD3 + Left", hl.dsp.window.swap({ direction = "l" }), { description = "Swap column left" })
@@ -44,5 +44,5 @@ hl.bind(mod .. "+ C", hl.dsp.window.close(), { description = "Kill window" })
 hl.bind(mod .. "+ SHIFT + C", killActiveProcess, { description = "Kill active window process" })
 
 -- toggle floating and fullscreen
-hl.bind(mod .. "+ F", hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Toggle fullscreen" })
-hl.bind(mod .. "+ SHIFT +F", hl.dsp.window.float(), { description = "Toggle floating" })
+hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Toggle fullscreen" })
+hl.bind(mod .. " + SHIFT + F", hl.dsp.window.float(), { description = "Toggle floating" })

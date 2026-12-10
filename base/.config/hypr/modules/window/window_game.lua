@@ -2,9 +2,63 @@
 
 local P = require("modules.constants")
 
----------------------
--- tag definitions --
----------------------
+---------------------------------------------------------------------
+-- 1. Tag assignment (register BEFORE rules that consume these tags)
+---------------------------------------------------------------------
+
+-- Steam client
+hl.window_rule({
+    match = { class = "^([Ss]team)$" },
+    tag = "+steam"
+})
+hl.window_rule({
+    match = { class = "^(steamwebhelper)$" },
+    tag = "+steam"
+})
+
+-- Steam / Proton games
+hl.window_rule({
+    match = { class = "^(steam_app.*)$" },
+    tag = "+game"
+})
+hl.window_rule({
+    match = { xdg_tag = "^(proton-game)$" },
+    tag = "+game"
+})
+
+-- Gamescope (recommended for gaming on Wayland with RDNA4 GPU)
+hl.window_rule({
+    match = { class = "^(gamescope)$" },
+    tag = "+game"
+})
+
+-- Minecraft (all versions; explicitly untags Prism Launcher so JVM tuning stays out of Game Mode)
+hl.window_rule({
+    match = { class = "^(Minecraft.*|com\\.mojang\\.minecraft.*)$" },
+    tag = "+game"
+})
+hl.window_rule({
+    match = { title = "^(Minecraft.*)$" },
+    tag = "+game"
+})
+hl.window_rule({
+    match = { class = "^(org\\.prismlauncher\\.PrismLauncher)$" },
+    tag = "-game"
+})
+
+-- Specific floating / idle games
+hl.window_rule({
+    match = { title = "^(Chill With You)$" },
+    tag = "+float_game"
+})
+hl.window_rule({
+    match = { class = "^(steam_app_3548580)$" },
+    tag = "+float_game"
+})
+
+---------------------------------------------------------------------
+-- 2. Tag-consuming rules & game workspace defaults
+---------------------------------------------------------------------
 
 -- game tag
 hl.window_rule({
@@ -37,6 +91,13 @@ hl.window_rule({
     no_initial_focus = true
 })
 
+-- Any window manually placed in the game workspace gets immediate + render_unfocused
+hl.window_rule({
+    match = { workspace = "name:game" },
+    immediate = true,
+    render_unfocused = true
+})
+
 -- special game workspace
 hl.workspace_rule({
     workspace = "name:game",
@@ -49,57 +110,7 @@ hl.workspace_rule({
     gaps_out = 0
 })
 
------------
--- basic --
------------
-
--- steam
-hl.window_rule({
-    match = { class = "^([Ss]team)$" },
-    tag = "+steam"
-})
-hl.window_rule({
-    match = { class = "^(steamwebhelper)$" },
-    tag = "+steam"
-})
-
--- steam games(also proton)
-hl.window_rule({
-    match = { class = "^(steam_app.*)$" },
-    tag = "+game"
-})
-hl.window_rule({
-    match = { xdg_tag = "^(proton-game)$" },
-    tag = "+game"
-})
-
--- gamescope
--- I highly recommend to use gamescope for gaming on wayland with RDNA4 GPU.
-hl.window_rule({
-    match = { class = "^(gamescope)$" },
-    tag = "+game"
-})
-
---------------------
--- Specific games --
---------------------
-
--- chill with you (idle game)
-hl.window_rule({
-    match = { title = "^(Chill With You)$" },
-    tag = "+float_game"
-})
-hl.window_rule({
-    match = { class = "^(steam_app_3548580)$" },
-    tag = "+float_game"
-})
-
-hl.window_rule({
-    match = { class = "com.mojang.minecraft.java-edition" },
-    tag = "+game"
-})
-
--- mate engine x86_64 (desktop mascot)
+-- Mate Engine (desktop mascot)
 hl.window_rule({
     match = { class = "^(MateEngineX.x86_64)$" },
     pin = true,

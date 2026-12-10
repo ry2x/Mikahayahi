@@ -31,7 +31,6 @@ local ApplicationBinds = {
 
     -- Auxiliary pickers
     { "Semicolon", getRofiScript("emoji-select.sh"), "󰞅 Emoji" },
-    { "SHIFT + W", getRofiScript("web-search.sh"), " WebSearch" },
 
     -- Shell & Theme
     { "SHIFT + B", "mikahayahi shell restart", "Restart Kamimusubi" },

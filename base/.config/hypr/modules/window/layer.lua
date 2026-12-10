@@ -5,7 +5,6 @@ kamimusubi_layer.apply(hl)
 
 for _, namespace in ipairs({
     "rofi",
-    "logout_dialog",
     "hyprcrop-freeze",
 }) do
     hl.layer_rule({
@@ -16,7 +15,7 @@ for _, namespace in ipairs({
     })
 end
 
--- xray
+-- Disable xray across all layers
 hl.layer_rule({
     match = { namespace = ".*" },
     xray = false,

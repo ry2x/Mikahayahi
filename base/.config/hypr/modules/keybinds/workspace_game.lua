@@ -6,9 +6,6 @@ local F = require("modules.utils")
 local sendNotification = F.sendNotification
 local toggleWindowTray = F.toggleWindowTray
 
-local W = require("modules.wallpaper")
-local wp_timer = W.timer
-
 local ws_nm = "game"
 local dp_nm = P.primaryMonitor
 
@@ -57,7 +54,7 @@ local function startGaming()
 
     hl.dispatch(smw.workspace("name:" .. ws_nm))
     hl.dispatch(hl.dsp.submap("gaming"))
-    wp_timer:set_enabled(false)
+    hl.dispatch(hl.dsp.exec_cmd("mikahayahi ipc wallpaper pause"))
     sendNotification(P.icon .. "/gamemode.png", "Game Mode ON", "All keybinds are disabled \nWIN + F12 to EXIT")
 end
 
@@ -68,7 +65,7 @@ local function exitGaming()
         hl.dispatch(smw.workspace(last_workspace))
     end
     hl.dispatch(hl.dsp.cursor.move({ x = last_cursor_x, y = last_cursor_y }))
-    wp_timer:set_enabled(true)
+    hl.dispatch(hl.dsp.exec_cmd("mikahayahi ipc wallpaper resume"))
     sendNotification(P.icon .. "/gamemode.png", "Game Mode OFF", "")
 end
 

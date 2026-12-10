@@ -1,38 +1,31 @@
 -- Window rules for general applications
 
--- Prevent sleep while fullscreen
+-- Prevent sleep while fullscreen & ignore app maximize requests
 hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
 hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
 
--- xwaylandvideobridge
+-- xwaylandvideobridge (hidden 1x1 bridge window)
 hl.window_rule({
     match = { class = "^(xwaylandvideobridge)$" },
-    no_anim = false,
-    no_initial_focus = false,
+    no_anim = true,
+    no_initial_focus = true,
     max_size = { "1", "1" },
     no_blur = true
 })
 
--- Hide screen share
+-- Hide sensitive windows from screen sharing
+hl.window_rule({
+    match = { class = "^(1password)$" },
+    tag = "+hide"
+})
 hl.window_rule({
     match = { tag = "hide" },
     no_screen_share = true
 })
 
-hl.window_rule({
-    match = { class = "^(1password)$" },
-    tag = "+hide"
-})
-
--- window.urgent
+-- Focus urgent windows
 hl.on("window.urgent",
     function(win)
         hl.dispatch(hl.dsp.focus({ window = win }))
     end
 )
-
--- Render all windows unfocused by default
-hl.window_rule({
-    match = { class = ".*" },
-    render_unfocused = true,
-})

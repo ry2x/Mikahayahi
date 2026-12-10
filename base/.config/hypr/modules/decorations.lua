@@ -7,18 +7,19 @@ local matugen = require('matugen.matugen-hyprland')
 
 hl.config({
     general = {
-        -- Gaps
+        -- Gaps (frameless layout aligned with Kamimusubi's 8px outer bar margin)
         gaps_in = 5,
-        gaps_out = { top = 15, right = 14, bottom = 15, left = 10 },
+        gaps_out = { top = 10, right = 10, bottom = 10, left = 8 },
         gaps_workspaces = 50,
 
-        -- Borders
-        border_size = 3,
+        -- Borders (rotating active gradient doubles as compositor liveness indicator)
+        border_size = 2,
         col = {
             active_border = {
                 colors = { matugen.colors.primary, matugen.colors.outline_variant },
                 angle = 45
-            }
+            },
+            inactive_border = matugen.colors.surface_container_high,
         },
         resize_on_border = true,
         no_focus_fallback = true,
@@ -70,7 +71,7 @@ hl.config({
         -- Dim
         dim_special = 0.3,
 
-        rounding = 10,
+        rounding = 12,
         rounding_power = 3.0,
 
         active_opacity = 1.0,
