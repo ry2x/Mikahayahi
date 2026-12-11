@@ -14,7 +14,7 @@ usage() {
 Usage: mikahayahi <command> [args...]
 
 Commands:
-    theme <set FILE|random|refresh|status>           Apply or inspect Dark theme
+    theme <set FILE|random|refresh|status|bake-drawing> Apply or inspect Dark theme / pre-bake Drawing caches
     shell <restart|reload|status>                    Control Kamimusubi Quickshell service
     ipc <target> <function> [args...]                Call Kamimusubi IPC handler
     pkg <build|install|remove|status> [target]       Manage Arch PKGBUILDs (system | remote-desktop | all)

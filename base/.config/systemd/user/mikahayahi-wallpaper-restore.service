@@ -1,12 +1,11 @@
 [Unit]
 Description=Restore wallpaper and refresh Mikahayahi Dark theme
 PartOf=graphical-session.target
-After=graphical-session.target awww-daemon.service
-Wants=awww-daemon.service
+After=graphical-session.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/bash -c 'for _ in {1..30}; do awww query >/dev/null 2>&1 && break; sleep 0.1; done; awww restore && %h/.local/bin/mikahayahi-theme refresh'
+ExecStart=/usr/bin/bash -c 'if command -v skwd-paper-v2 >/dev/null 2>&1; then wp=""; state="${XDG_STATE_HOME:-%h/.local/state}/mikahayahi/theme/current-wallpaper"; [[ -s "$state" ]] && IFS= read -r wp <"$state"; [[ -z "$wp" && -L "%h/.local/share/bg" ]] && wp="$(readlink -f -- "%h/.local/share/bg" || true)"; if [[ -n "$wp" && -f "$wp" ]]; then skwd-paper-v2 apply "*" "$wp" >/dev/null 2>&1 || true; fi; %h/.local/bin/mikahayahi-theme refresh; else for _ in {1..30}; do awww query >/dev/null 2>&1 && break; sleep 0.1; done; awww restore && %h/.local/bin/mikahayahi-theme refresh; fi'
 
 [Install]
 WantedBy=graphical-session.target

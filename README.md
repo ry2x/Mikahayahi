@@ -17,8 +17,8 @@ Dark-only Arch Linux / Hyprland dotfiles, theming pipeline, and Arch Linux syste
 ## Key Design Choices
 
 - **Clean Stow + Pacman Separation**: Every user-level file is managed by GNU Stow (`base/`, `nvim-yazi/`), while every system-level file (`/etc`, `/usr/bin`, `/usr/lib/systemd/system`, `/usr/lib/udev/rules.d`) is packaged via Arch `PKGBUILD`s so everything can be cleanly removed with `pacman -Rns`.
-- **Dark-Only Matugen Pipeline**: `mikahayahi-theme` applies wallpapers via `awww`, generates dark palettes via `matugen -m dark --source-color-index 0` (including `~/.cache/kamimusubi/theme.json`), and executes hooks in `~/.config/mikahayahi/theme-hooks.d/` (including ImageMagick diagonal-cut `launcher_bg.png` generation).
-- **Session Services (`systemd --user`)**: Manages `awww-daemon`, `mikahayahi-wallpaper-restore`, `cliphist`, `fcitx5`, `hypridle`, `kamimusubi`, and `mikahayahi-sunshine`.
+- **Dark-Only Matugen Pipeline**: `mikahayahi-theme` applies wallpapers via `skwd-paper-v2` (with `awww` fallback and optional AI `Drawing` transitions via `skwd-deck-bin` + `skwd-drawing-model`), generates dark palettes via `matugen -m dark --source-color-index 0` (including `~/.cache/kamimusubi/theme.json` and `skwd-paper-palette.json`), and executes hooks in `~/.config/mikahayahi/theme-hooks.d/` (including ImageMagick diagonal-cut `launcher_bg.png` generation).
+- **Session Services (`systemd --user`)**: Manages `mikahayahi-wallpaper-restore`, `cliphist`, `fcitx5`, `hypridle`, `kamimusubi`, and `mikahayahi-sunshine`.
 - **On-Demand Remote Desktop**: `RMT-1` stays inactive during local use and activates automatically when Sunshine remote sessions connect, notifying Kamimusubi via IPC.
 
 ## Installation
@@ -49,7 +49,7 @@ mikahayahi pkg install system
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now awww-daemon.service mikahayahi-wallpaper-restore.service fcitx5.service hypridle.service kamimusubi.service
+systemctl --user enable --now mikahayahi-wallpaper-restore.service fcitx5.service hypridle.service kamimusubi.service
 ```
 
 ## CLI Usage
@@ -60,6 +60,7 @@ mikahayahi theme set /path/to/wallpaper.png
 mikahayahi theme random
 mikahayahi theme refresh
 mikahayahi theme status
+mikahayahi theme bake-drawing [--force] [--prune] [DIR]
 
 # Kamimusubi shell control & IPC
 mikahayahi shell status

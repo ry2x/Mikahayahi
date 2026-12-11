@@ -85,3 +85,8 @@ output_path = '~/.config/hyprcrop/config.toml'
 [templates.kamimusubi]
 input_path = '~/.config/matugen/templates/matugen-kamimusubi.json'
 output_path = '~/.cache/kamimusubi/theme.json'
+
+# Skwd-paper (theme-aware wallpaper transitions such as sunlit-arcade)
+[templates.skwd_paper]
+input_path = '~/.config/matugen/templates/matugen-skwd-paper.json'
+output_path = '~/.cache/kamimusubi/skwd-paper-palette.json'
