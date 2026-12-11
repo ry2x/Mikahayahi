@@ -102,12 +102,12 @@ hl.define_submap("gaming",
         hl.bind(mod .. "+SHIFT + S", hl.dsp.exec_cmd("hyprcrop freeze"), { description = "Clipping screen" })
         hl.bind("Print", hl.dsp.exec_cmd("hyprcrop all"), { description = "Capture area" })
 
-        -- vesktop and music
+        -- discord and music
         hl.bind(mod .. " + D",
             function()
-                toggleWindowTray("vesktop", "", "vesktop")
+                toggleWindowTray("discord", "", "discord")
             end,
-            { description = "Toggle Vesktop" }
+            { description = "Toggle Discord" }
         )
         hl.bind(mod .. " + A",
             function()

@@ -37,7 +37,7 @@ hl.on("hyprland.start",
             "hyprpm reload -n",
 
             -- user applications
-            "vesktop --start-minimized",
+            "discord --start-minimized",
         }
 
         for _, cmd in ipairs(autostart) do

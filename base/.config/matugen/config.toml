@@ -22,11 +22,6 @@ output_path = '~/.config/bat/themes/matugen-bat-colors.tmTheme'
 input_path = '~/.config/matugen/templates/matugen-sonora.json'
 output_path = '~/.config/sonora/themes/matugen.json'
 
-# Vesktop / Vencord QuickCSS (automatically reloaded by Vencord)
-[templates.vesktop]
-input_path = '~/.config/matugen/templates/matugen-vesktop.css'
-output_path = '~/.config/vesktop/settings/quickCss.css'
-
 # Rofi
 [templates.rofi]
 input_path = '~/.config/matugen/templates/matugen-rofi.rasi'

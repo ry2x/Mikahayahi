@@ -14,7 +14,7 @@ local ApplicationBinds = {
     { "W", P.browser, " Browser" },
     { "SHIFT + V", "pkill pavucontrol || pavucontrol", " VolumeControl" },
     { "SHIFT + U", P.updater, "󰏔 UpdatePackages" },
-    { "D", function() toggleWindowTray("vesktop", "", "vesktop") end, " Discord" },
+    { "D", function() toggleWindowTray("discord", "", "discord") end, " Discord" },
     { "A",
         function()
             toggleWindowTray(P.player, "", P.player)
