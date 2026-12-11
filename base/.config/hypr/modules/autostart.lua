@@ -20,7 +20,6 @@ hl.on("hyprland.start",
             "QT_QPA_PLATFORMTHEME",
             "QT_STYLE_OVERRIDE",
             "MIKAHAYAHI_WALLPAPER_DIR",
-            "KAMIMUSUBI_DIR",
         }, " ")
 
         local autostart = {
@@ -28,7 +27,7 @@ hl.on("hyprland.start",
             "systemctl --user start gcr-ssh-agent.socket",
 
             -- Export session environment before starting systemd user services
-            -- (awww-daemon, mikahayahi-wallpaper-restore, cliphist, fcitx5, hypridle, kamimusubi, polkit, sunshine)
+            -- (mikahayahi-wallpaper-restore, cliphist, fcitx5, hypridle, kamimusubi, polkit, sunshine)
             "dbus-update-activation-environment --systemd " .. env_vars
                 .. " && systemctl --user start hyprland-session.target"
                 .. " && remote-desktop.sh --start",

@@ -63,9 +63,8 @@ local envs = {
     { "HIP_VISIBLE_DEVICES",                 "0" },
     { "HSA_OVERRIDE_GFX_VERSION",            "12.0.0" },
 
-    -- Mikahayahi / Kamimusubi
+    -- Mikahayahi
     { "MIKAHAYAHI_WALLPAPER_DIR",            home .. "/Pictures/Wallpapers" },
-    { "KAMIMUSUBI_DIR",                      home .. "/Profile/Kamimusubi" },
 }
 
 if session_runtime_home and session_runtime_home ~= "" then

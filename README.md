@@ -1,6 +1,6 @@
 # Mikahayahi
 
-Dark-only Arch Linux / Hyprland dotfiles, theming pipeline, and Arch Linux system packaging, designed to pair with [Kamimusubi](https://github.com/ry2x/Kamimusubi) (Quickshell).
+Dark-only Arch Linux / Hyprland (Hyprlua) dotfiles, theming pipeline, and Arch Linux system packaging, designed to pair with [Kamimusubi](https://github.com/ry2x/Kamimusubi) (Quickshell).
 
 ## Repository Layout
 
@@ -16,52 +16,93 @@ Dark-only Arch Linux / Hyprland dotfiles, theming pipeline, and Arch Linux syste
 
 ## Key Design Choices
 
-- **Stow + Pacman**: GNU Stow manages shared dotfiles (`base/`, `nvim-yazi/`). Kamimusubi writes personal settings to a local file outside Stow. Arch `PKGBUILD`s manage system files under `/etc` and `/usr`.
+- **Location-Independent Stow + Pacman**: Clone `Mikahayahi` to **any directory** and link user dotfiles with GNU Stow (`base/`, `nvim-yazi/`). The `mikahayahi` CLI resolves its own repository path via symlink resolution. Kamimusubi is installed independently as an Arch package (`kamimusubi`) and writes personal settings to `~/.config/kamimusubi/config.json` outside Stow. Arch `PKGBUILD`s manage system files under `/etc` and `/usr`.
 - **Dark-Only Matugen Pipeline**: `mikahayahi-theme` applies wallpapers via `skwd-paper-v2` (with `awww` fallback and optional AI `Drawing` transitions via `skwd-deck-bin` + `skwd-drawing-model`), generates dark palettes via `matugen -m dark --source-color-index 0` (including `~/.cache/kamimusubi/theme.json` and `skwd-paper-palette.json`), and executes hooks in `~/.config/mikahayahi/theme-hooks.d/` (including ImageMagick diagonal-cut `launcher_bg.png` generation).
-- **Session Services (`systemd --user`)**: Manages `mikahayahi-wallpaper-restore`, `cliphist`, `fcitx5`, `hypridle`, `kamimusubi`, and `mikahayahi-sunshine`.
+- **Session Services (`systemd --user`)**: Coordinates `kamimusubi` (from the `kamimusubi` package), `mikahayahi-wallpaper-restore`, `cliphist`, `fcitx5`, `hypridle`, `hyprpolkitagent`, and optional `mikahayahi-sunshine`.
 - **On-Demand Remote Desktop**: `RMT-1` stays inactive during local use and activates automatically when Sunshine remote sessions connect, notifying Kamimusubi via IPC.
+
+## Prerequisites
+
+- **Arch Linux** with **Hyprland 0.57+** (Hyprlua config support), `hypridle`, `hyprlock`, `hyprpolkitagent`, `xdg-desktop-portal-hyprland`
+- **Core desktop & dotfiles tools**: `stow`, `kitty`, `zsh`, `starship`, `thunar`, `fcitx5`, `fcitx5-mozc`, `qt6ct`, `kvantum`, `nwg-look`
+- **AUR (recommended)**: `skwd-paper-bin` (wallpaper transitions), `hyprcrop` (screenshots)
+- **AUR (optional)**:
+  - `skwd-deck-bin` + `skwd-drawing-model` (opt-in AI `Drawing` / `Drawing (Rainbow)` wallpaper transitions)
+  - `par_tui`, `missioncenter`, `pavucontrol`, `blueman`, `nm-connection-editor` (default external app launchers)
+- **Hyprland plugin (optional)**: `hyprland-scroll-overview` (`scrolloverview`) via `hyprpm` for scroll workspace overview (`split-monitor-workspaces` is vendored in `base/.config/hypr/plugins/`)
 
 ## Installation
 
-### 1. Clone Repositories
+### 1. Install Kamimusubi (Arch Package)
+
+Build and install [Kamimusubi](https://github.com/ry2x/Kamimusubi) via its `PKGBUILD` (installs `/usr/share/kamimusubi`, `/usr/bin/kamimusubi`, `/usr/lib/systemd/user/kamimusubi.service`, and shell dependencies):
 
 ```bash
-mkdir -p ~/Profile
-git clone https://github.com/ry2x/Mikahayahi.git ~/Profile/Mikahayahi
-git clone https://github.com/ry2x/Kamimusubi.git ~/Profile/Kamimusubi
+git clone https://github.com/ry2x/Kamimusubi.git
+cd Kamimusubi/packaging/kamimusubi
+makepkg -si
+kamimusubi init-config
 ```
 
-### 2. Link User Dotfiles with GNU Stow
+### 2. Clone Mikahayahi Anywhere & Link Dotfiles with GNU Stow
 
-Kamimusubi saves changes such as wallpaper preferences directly to its config.
-If an older installation still links this directory into `base/`, back up
-`config.json` outside the checkout before updating. Replace the directory
-symlink with a real directory and restore your copy there.
-
-On first install, copy the Kamimusubi template before running Stow, then edit
-`weather.location` locally. Repeating these commands preserves your settings.
+You can place `Mikahayahi` anywhere (e.g. `~/dotfiles/Mikahayahi` or `~/Profile/Mikahayahi`):
 
 ```bash
-cd ~/Profile/Mikahayahi
-config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/kamimusubi"
-mkdir -p "$config_dir"
-cp --update=none ~/Profile/Kamimusubi/config.json.template "$config_dir/config.json"
+git clone https://github.com/ry2x/Mikahayahi.git ~/dotfiles/Mikahayahi
+cd ~/dotfiles/Mikahayahi
 stow -v base nvim-yazi
 ```
 
-### 3. Build & Install System Packages (Optional)
+> **Migrating from an older Mikahayahi install**:
+> - Remove any old Stow symlink `~/.config/systemd/user/kamimusubi.service` so systemd picks up `/usr/lib/systemd/user/kamimusubi.service` from the `kamimusubi` package, then run `systemctl --user daemon-reload && systemctl --user reenable --now kamimusubi.service`.
+> - If `~/.config/kamimusubi` was previously a symlink into `base/`, back up `config.json`, replace the symlink with a real directory, and restore `config.json` there.
+
+### 3. Machine-Specific Customization
+
+Review and adjust hardware- or user-specific files for your machine:
+
+- **Monitors**: `base/.config/hypr/modules/constants.lua` (`primaryMonitor` / `secondaryMonitor`) and `base/.config/hypr/modules/monitors.lua`
+- **GPU / Cursor env vars**: `base/.config/hypr/modules/env.lua` (RDNA4 flags `AQ_MGPU_NO_EXPLICIT` / `HSA_OVERRIDE_GFX_VERSION`, cursor theme `M200`)
+- **Per-keyboard layout overrides**: `base/.config/hypr/modules/devices.lua`
+- **User avatar**: place or symlink your avatar image at `~/.face` (used by `hyprlock` and Kamimusubi by default)
+- **Personal Kamimusubi settings**: edit `~/.config/kamimusubi/config.json` (`weather.location`, `wallpaper.directory`, `externalApps`, etc.)
+- **External monitor brightness (`ddcutil`)**: add your user to the `i2c` group (`sudo usermod -aG i2c "$USER"`) and re-login
+
+### 4. Generate Initial Theme & Enable User Services
+
+Run `mikahayahi theme set` once to generate `~/.cache/kamimusubi/theme.json`, `skwd-paper-palette.json`, and `launcher_bg.png`:
+
+```bash
+mikahayahi theme set /path/to/wallpaper.jpg
+
+# Optional: pre-bake Drawing caches for all wallpapers (if skwd-deck-bin + skwd-drawing-model are installed)
+mikahayahi theme bake-drawing
+```
+
+Enable the session user services:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now \
+    kamimusubi.service \
+    mikahayahi-wallpaper-restore.service \
+    cliphist.service \
+    fcitx5.service \
+    hypridle.service \
+    hyprpolkitagent.service
+```
+
+### 5. Build & Install System Packages (Optional)
+
+Requires `cargo` for `mikahayahi-remote-desktop`:
 
 ```bash
 mikahayahi pkg install remote-desktop
 mikahayahi pkg install system
 ```
 
-### 4. Enable User Services
-
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now mikahayahi-wallpaper-restore.service fcitx5.service hypridle.service kamimusubi.service
-```
+`mikahayahi-system` stages greetd config at `/etc/greetd/config.remote-login.toml` without overwriting `/etc/greetd/config.toml`; apply it and enable optional system timers (e.g. `system-maintenance.timer`, `cachyos-mirrorlist.timer`) or `mikahayahi-sunshine.service` as needed.
 
 ## CLI Usage
 
@@ -73,10 +114,12 @@ mikahayahi theme refresh
 mikahayahi theme status
 mikahayahi theme bake-drawing [--force] [--prune] [DIR]
 
-# Kamimusubi shell control & IPC
+# Kamimusubi shell control, dev/prod switching & IPC
 mikahayahi shell status
 mikahayahi shell reload
 mikahayahi shell restart
+mikahayahi shell dev /path/to/Kamimusubi
+mikahayahi shell prod
 mikahayahi ipc shell status
 mikahayahi ipc panel toggle launcher
 
