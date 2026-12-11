@@ -6,6 +6,9 @@
 __pycache__/
 *.pyc
 
+# Kamimusubi writes personal settings and temporary files here on older installs
+/base/.config/kamimusubi/
+
 # Generated Matugen outputs inside Stow-linked config dirs
 base/.config/kitty/matugen/
 base/.config/rofi/matugen/
