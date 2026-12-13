@@ -9,10 +9,10 @@ Dark-only Arch Linux / Hyprland (Hyprlua) dotfiles, theming pipeline, and Arch L
 | `base/` | GNU Stow package for user dotfiles (`hypr`, `matugen`, `kitty`, `zsh`, `systemd --user`, `mikahayahi` CLI, theme hooks) |
 | `nvim-yazi/` | GNU Stow package for Neovim and Yazi configurations |
 | `packaging/mikahayahi-remote-desktop/` | Arch `PKGBUILD` building and installing `/usr/bin/mikahayahi-remote-desktop` |
-| `packaging/mikahayahi-system/` | Arch `PKGBUILD` managing `/etc/greetd`, `udev` rules, `sysusers`/`tmpfiles`, and system maintenance timers |
+| `packaging/mikahayahi-system/` | Arch `PKGBUILD` managing `getty@tty1` autologin and system maintenance timers |
 | `lib/mikahayahi-remote-desktop/` | Rust display & Sunshine supervisor for on-demand virtual output (`RMT-1`) |
 | `system/` | Source files packaged by `mikahayahi-system` |
-| `scripts/` | Maintenance helpers (`cleanup-ryprland-legacy.sh`, `set-greeter-background.sh`) |
+| `scripts/` | Maintenance helpers (`cleanup-ryprland-legacy.sh`) |
 
 ## Key Design Choices
 
@@ -65,7 +65,7 @@ Review and adjust hardware- or user-specific files for your machine:
 - **Monitors**: `base/.config/hypr/modules/constants.lua` (`primaryMonitor` / `secondaryMonitor`) and `base/.config/hypr/modules/monitors.lua`
 - **GPU / Cursor env vars**: `base/.config/hypr/modules/env.lua` (RDNA4 flags `AQ_MGPU_NO_EXPLICIT` / `HSA_OVERRIDE_GFX_VERSION`, cursor theme `M200`)
 - **Per-keyboard layout overrides**: `base/.config/hypr/modules/devices.lua`
-- **Lock screen**: `Super + L` (`base/.config/hypr/modules/keybinds/power.lua`) and `hypridle` (`base/.config/hypr/hypridle.conf`) invoke `mikahayahi lock`, which launches Kamimusubi's isolated Wayland session lock (`kamimusubi lock` → `modal-lock.qml` in its own systemd user scope) and falls back to `hyprlock` if unavailable. Reload Hyprland and restart `hypridle.service` after pulling this change.
+- **Lock screen**: Hyprland startup (`base/.config/hypr/modules/autostart.lua`), `Super + L` (`base/.config/hypr/modules/keybinds/power.lua`), and `hypridle` (`base/.config/hypr/hypridle.conf`) invoke `mikahayahi lock`, which launches Kamimusubi's isolated Wayland session lock (`kamimusubi lock` → `modal-lock.qml` in its own systemd user scope) and falls back to `hyprlock` if unavailable. Reload Hyprland and restart `hypridle.service` after pulling this change.
 - **User avatar**: place or symlink your avatar image at `~/.face` (used by Kamimusubi's lock screen, Control Center, and `hyprlock` fallback)
 - **Personal Kamimusubi settings**: edit `~/.config/kamimusubi/config.json` (`weather.location`, `wallpaper.directory`, `externalApps`, etc.)
 - **Wallpaper folder**: the selector and random rotation use `wallpaper.directory` or default to `~/Pictures/Wallpapers`. Set `MIKAHAYAHI_WALLPAPER_DIR` before starting Hyprland only to override the folder and disable folder selection. Set `KAMIMUSUBI_CONFIG` to use a custom config file. After upgrading from a session that exported the default folder, start a fresh login session to clear the old override.
@@ -106,7 +106,7 @@ mikahayahi pkg install remote-desktop
 mikahayahi pkg install system
 ```
 
-`mikahayahi-system` stages greetd config at `/etc/greetd/config.remote-login.toml` without overwriting `/etc/greetd/config.toml`; apply it and enable optional system timers (e.g. `system-maintenance.timer`, `cachyos-mirrorlist.timer`) or `mikahayahi-sunshine.service` as needed.
+`mikahayahi-system` installs `/etc/systemd/system/getty@tty1.service.d/autologin.conf` (expanding `MIKAHAYAHI_AUTOLOGIN_USER`, defaulting to the build user) so TTY1 logs in automatically, launches Hyprland via `base/.config/zsh/.zprofile` with a persistent watchdog flag (`~/.local/state/mikahayahi/hypr-starting`, cleared after 15 seconds of live Hyprland startup), and immediately locks the session. TTY2–TTY6 remain standard password logins for recovery. If migrating from `greetd`, disable `greetd.service`, ensure `getty@tty1.service` is enabled, run `sudo systemctl daemon-reload`, and enable optional system timers (e.g. `system-maintenance.timer`, `cachyos-mirrorlist.timer`) or `mikahayahi-sunshine.service` as needed.
 
 ## CLI Usage
 
@@ -136,9 +136,6 @@ mikahayahi ipc panel toggle launcher
 mikahayahi pkg status
 mikahayahi pkg install all
 mikahayahi pkg remove all
-
-# Greeter wallpaper
-mikahayahi set greeter-background /path/to/image.png
 ```
 
 ### Launcher history

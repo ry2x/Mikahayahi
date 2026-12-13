@@ -1,8 +1,28 @@
 # SPDX-FileCopyrightText: 2026 Ry2X
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Start the graphical session only from the first virtual terminal.
-if [[ -z "$DISPLAY" && -z "$WAYLAND_DISPLAY" && "$TTY" == "/dev/tty1" ]] &&
+# Start the graphical session only on TTY1, guarded by a persistent watchdog flag.
+if [[ -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} && "${XDG_VTNR:-}" == "1" ]] &&
     (( $+commands[start-hyprland] )); then
-    exec start-hyprland
+    _state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/mikahayahi"
+    _boot_flag="${_state_dir}/hypr-starting"
+
+    if [[ -e "$_boot_flag" ]]; then
+        print -u2 ""
+        print -u2 "[mikahayahi] Previous Hyprland startup did not complete cleanly (flag exists: $_boot_flag)."
+        print -u2 "[mikahayahi] Autostart skipped for recovery."
+        print -u2 "  Check logs : journalctl -b -1 -p err..warning"
+        print -u2 "  Reset flag : rm -f '$_boot_flag'"
+        print -u2 ""
+    elif mkdir -p "$_state_dir" && date -Iseconds > "$_boot_flag"; then
+        sync "$_boot_flag" 2>/dev/null || true
+        exec start-hyprland
+    else
+        print -u2 ""
+        print -u2 "[mikahayahi] Failed to write boot watchdog flag: $_boot_flag."
+        print -u2 "[mikahayahi] Autostart skipped for recovery."
+        print -u2 ""
+    fi
+
+    unset _state_dir _boot_flag
 fi

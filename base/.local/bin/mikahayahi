@@ -21,7 +21,6 @@ Commands:
     ipc <target> <function> [args...]                   Call Kamimusubi IPC handler
     pkg <build|install|remove|status> [target]          Manage Arch PKGBUILDs (system | remote-desktop | all)
     cleanup-legacy [--apply] [--system]                 Inspect or remove legacy Ryprland non-Stow files
-    set greeter-background IMAGE                        Change the login screen background (uses sudo)
 EOF
 }
 
@@ -197,19 +196,6 @@ case "${1:-}" in
     cleanup-legacy)
         shift
         exec bash "$REPO_DIR/scripts/cleanup-ryprland-legacy.sh" "$@"
-        ;;
-    set)
-        shift
-        case "${1:-}" in
-            greeter-background)
-                shift
-                exec bash "$REPO_DIR/scripts/set-greeter-background.sh" "$@"
-                ;;
-            *)
-                printf 'Unknown set target: %s\n' "${1:-}" >&2
-                exit 1
-                ;;
-        esac
         ;;
     *)
         printf 'Unknown command: %s\n' "$1" >&2

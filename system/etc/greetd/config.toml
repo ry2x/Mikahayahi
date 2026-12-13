@@ -1,8 +1,0 @@
-# greetd service configuration
-
-[terminal]
-vt = 1
-
-[default_session]
-command = "start-hyprland -- -c /etc/greetd/hyprland.lua"
-user = "greeter"

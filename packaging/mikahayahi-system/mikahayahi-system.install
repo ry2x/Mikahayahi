@@ -1,17 +1,19 @@
 post_install() {
-    udevadm control --reload-rules >/dev/null 2>&1 || true
-    udevadm trigger --subsystem-match=misc --sysname-match=uinput >/dev/null 2>&1 || true
     echo "==> Mikahayahi system files installed."
-    echo "    Staged greetd config: /etc/greetd/config.remote-login.toml"
-    echo "    Enable desired timers manually, e.g.:"
+    echo "    Configured getty@tty1 autologin: /etc/systemd/system/getty@tty1.service.d/autologin.conf"
+    echo "    If migrating from greetd, disable it and ensure getty@tty1 is enabled:"
+    echo "      sudo systemctl disable greetd.service"
+    echo "      sudo systemctl enable getty@tty1.service"
+    echo "      sudo systemctl daemon-reload"
+    echo "    Enable desired maintenance timers manually, e.g.:"
     echo "      sudo systemctl enable --now system-maintenance.timer cachyos-mirrorlist.timer"
 }
 
 post_upgrade() {
-    udevadm control --reload-rules >/dev/null 2>&1 || true
-    udevadm trigger --subsystem-match=misc --sysname-match=uinput >/dev/null 2>&1 || true
-}
-
-post_remove() {
-    udevadm control --reload-rules >/dev/null 2>&1 || true
+    echo "==> Mikahayahi system files upgraded."
+    echo "    Review /etc/systemd/system/getty@tty1.service.d/autologin.conf and run:"
+    echo "      sudo systemctl daemon-reload"
+    echo "    If migrating from greetd, disable it and ensure getty@tty1 is enabled:"
+    echo "      sudo systemctl disable greetd.service"
+    echo "      sudo systemctl enable getty@tty1.service"
 }
