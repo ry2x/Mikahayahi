@@ -80,7 +80,31 @@ case "${1:-}" in
         notify_kamimusubi_remote release
         exec "$CONTROLLER" "$1"
         ;;
-    --prepare|--serve|--sync|--status|--wake|--idle-off|--idle-dim|--idle-brightness|--idle-suspend|--remove-output)
+    --wake|--idle-off|--idle-dim|--idle-brightness|--idle-suspend)
+        if [[ -x "$CONTROLLER" ]]; then
+            exec "$CONTROLLER" "$1"
+        fi
+        # Do not apply local idle policy if the controller disappeared during a stream.
+        if [[ -n "${XDG_RUNTIME_DIR:-}" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" &&
+              -e "$XDG_RUNTIME_DIR/mikahayahi-remote-desktop-$HYPRLAND_INSTANCE_SIGNATURE/state.json" ]]; then
+            require_controller
+        fi
+        case "$1" in
+            --idle-dim) exec mikahayahi ipc brightness dim ;;
+            --idle-brightness) exec mikahayahi ipc brightness restore ;;
+            --idle-suspend) exec "$HOME/.config/hypr/scripts/suspend.sh" ;;
+            --wake|--idle-off)
+                action=disable
+                if [[ "$1" == --wake ]]; then action=enable; fi
+                result="$(hyprctl eval "hl.dispatch(hl.dsp.dpms({ action = '$action' }))")"
+                if [[ "$result" != ok ]]; then
+                    printf 'Hyprland DPMS failed: %s\n' "$result" >&2
+                    exit 1
+                fi
+                ;;
+        esac
+        ;;
+    --prepare|--serve|--sync|--status|--remove-output)
         require_controller
         exec "$CONTROLLER" "$1"
         ;;
