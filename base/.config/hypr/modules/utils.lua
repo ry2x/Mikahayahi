@@ -27,6 +27,11 @@ F.toggleWindowTray = function(win_class, title, cmd)
     hl.dispatch(hl.dsp.exec_cmd(cmd))
 end
 
+-- Discord and Sonora use the same name for their class, desktop ID and executable.
+F.toggleTrayApp = function(app)
+    F.toggleWindowTray(app, nil, "mikahayahi launch " .. app .. " " .. app)
+end
+
 F.getRofiScript = function(name)
     return "pkill -u \"$USER\" -x rofi 2>/dev/null || " .. P.rofiScript .. "/" .. name
 end

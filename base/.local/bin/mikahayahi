@@ -15,6 +15,8 @@ Usage: mikahayahi <command> [args...]
 Commands:
     theme <set FILE|random|refresh|status|bake-drawing> Apply or inspect Dark theme / pre-bake Drawing caches
     shell <restart|reload|status|dev [DIR]|prod>        Control Kamimusubi Quickshell service
+    launch <desktop-id> <command> [args...]             Start an app and record its launcher history
+    launch --browser                                   Open and record the default web browser
     ipc <target> <function> [args...]                   Call Kamimusubi IPC handler
     pkg <build|install|remove|status> [target]          Manage Arch PKGBUILDs (system | remote-desktop | all)
     cleanup-legacy [--apply] [--system]                 Inspect or remove legacy Ryprland non-Stow files
@@ -59,6 +61,28 @@ run_kamimusubi_ipc() {
     fi
     local fallback_dir="${KAMIMUSUBI_DIR:-$HOME/Profile/Kamimusubi}"
     exec qs ipc -p "$fallback_dir" call "$@"
+}
+
+launch_app() {
+    local desktop_id="${1:-}"
+    if [[ "$desktop_id" == --browser && $# == 1 ]]; then
+        desktop_id="$(xdg-settings get default-web-browser)"
+        [[ -n "$desktop_id" ]] || return 1
+        gtk-launch "$desktop_id"
+        shift
+    elif [[ -n "$desktop_id" && "$desktop_id" != --browser && $# -ge 2 ]]; then
+        shift
+        command -v -- "$1" >/dev/null || return 127
+    else
+        printf 'Usage: mikahayahi launch <desktop-id> <command> [args...] | --browser\n' >&2
+        return 2
+    fi
+
+    # IPC is best-effort. A missing or stopped shell must not block startup.
+    run_kamimusubi_ipc launcher record "$desktop_id" </dev/null >/dev/null 2>&1 &
+    if (( $# )); then
+        exec -- "$@"
+    fi
 }
 
 resolve_pkg_targets() {
@@ -139,6 +163,10 @@ case "${1:-}" in
     shell)
         shift
         run_kamimusubi_shell "$@"
+        ;;
+    launch)
+        shift
+        launch_app "$@"
         ;;
     ipc)
         shift

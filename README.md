@@ -115,6 +115,10 @@ mikahayahi theme refresh
 mikahayahi theme status
 mikahayahi theme bake-drawing [--force] [--prune] [DIR]
 
+# Launch an application and report its desktop ID to the active Kamimusubi shell
+mikahayahi launch kitty kitty --title TempTerminal
+mikahayahi launch --browser
+
 # Kamimusubi shell control, dev/prod switching & IPC
 mikahayahi shell status
 mikahayahi shell reload
@@ -132,3 +136,9 @@ mikahayahi pkg remove all
 # Greeter wallpaper
 mikahayahi set greeter-background /path/to/image.png
 ```
+
+### Launcher history
+
+Application shortcuts use `mikahayahi launch <desktop-id> <command> [args...]`. The command runs independently of Kamimusubi. An asynchronous IPC call records the desktop ID when the shell is available. Browser shortcuts resolve the default desktop entry once and report it after a successful `gtk-launch`.
+
+Kitty profiles share the `kitty` entry. Yazi is counted as `yazi` even when run in Kitty. Discord, Sonora and the volume mixer count only on the launch branch. Closing a window, opening a panel, switching a theme and running the package updater do not affect scores.

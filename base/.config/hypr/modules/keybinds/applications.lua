@@ -1,26 +1,20 @@
 -- Keybinds for applications and Kamimusubi shell overlays
 local P = require("modules.constants")
 local F = require("modules.utils")
-local toggleWindowTray = F.toggleWindowTray
 local getRofiScript = F.getRofiScript
 
 local ApplicationBinds = {
     -- Applications
-    { "Return", P.terminal, " Kitty" },
-    { "SHIFT + Return", P.terminal_tmp, " TempTerminal" },
-    { "CTRL + Return", P.terminal_dev, " Dev Terminal" },
-    { "E", P.fileManager, " FileManager" },
-    { "SHIFT + E", "kitty --title \"yazi\" -e yazi", " TUIFileManager" },
+    { "Return", "mikahayahi launch kitty " .. P.terminal, " Kitty" },
+    { "SHIFT + Return", "mikahayahi launch kitty " .. P.terminal_tmp, " TempTerminal" },
+    { "CTRL + Return", "mikahayahi launch kitty " .. P.terminal_dev, " Dev Terminal" },
+    { "E", "mikahayahi launch thunar " .. P.fileManager, " FileManager" },
+    { "SHIFT + E", "mikahayahi launch yazi kitty --title \"yazi\" -e yazi", " TUIFileManager" },
     { "W", P.browser, " Browser" },
-    { "SHIFT + V", "pkill pavucontrol || pavucontrol", " VolumeControl" },
+    { "SHIFT + V", "pkill -x pavucontrol || mikahayahi launch org.pulseaudio.pavucontrol pavucontrol", " VolumeControl" },
     { "SHIFT + U", P.updater, "󰏔 UpdatePackages" },
-    { "D", function() toggleWindowTray("discord", "", "discord") end, " Discord" },
-    { "A",
-        function()
-            toggleWindowTray(P.player, "", P.player)
-        end,
-        " Music"
-    },
+    { "D", function() F.toggleTrayApp("discord") end, " Discord" },
+    { "A", function() F.toggleTrayApp(P.player) end, " Music" },
 
     -- Kamimusubi Overlays
     { "R", "mikahayahi ipc panel toggle launcher", "󱓞 Launcher" },

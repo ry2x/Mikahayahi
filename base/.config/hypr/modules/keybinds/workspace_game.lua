@@ -4,7 +4,6 @@ local smw = P.smw
 
 local F = require("modules.utils")
 local sendNotification = F.sendNotification
-local toggleWindowTray = F.toggleWindowTray
 
 local ws_nm = "game"
 local dp_nm = P.primaryMonitor
@@ -105,13 +104,13 @@ hl.define_submap("gaming",
         -- discord and music
         hl.bind(mod .. " + D",
             function()
-                toggleWindowTray("discord", "", "discord")
+                F.toggleTrayApp("discord")
             end,
             { description = "Toggle Discord" }
         )
         hl.bind(mod .. " + A",
             function()
-                toggleWindowTray("sonora", "", "sonora")
+                F.toggleTrayApp(P.player)
             end,
             { description = "Toggle Sonora" }
         )

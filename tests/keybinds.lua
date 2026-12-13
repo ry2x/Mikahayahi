@@ -38,7 +38,7 @@ local unrelated = { class = "other", title = "", workspace = ws }
 for group in pairs(bindings) do
     for key, app in pairs({ D = "discord", A = "sonora" }) do
         windows = { unrelated }
-        assert(press(group, key) == app)
+        assert(press(group, key) == "mikahayahi launch " .. app .. " " .. app)
         local target = { class = app, title = "Playing", workspace = ws }
         windows = { unrelated, target }
         assert(press(group, key) == target)
@@ -50,4 +50,20 @@ for _, title in ipairs({ "", false }) do
     windows, events = { unrelated }, {}
     toggle("discord", title or nil, "discord")
     assert(#events == 1 and events[1] == "discord")
+end
+
+local expected = {
+    Return = "kitty kitty",
+    ["SHIFT + Return"] = "kitty kitty --title TempTerminal",
+    ["CTRL + Return"] = "kitty kitty --config $HOME/.config/kitty/dev.conf",
+    E = "thunar thunar",
+    ["SHIFT + E"] = 'yazi kitty --title "yazi" -e yazi',
+    W = "--browser",
+}
+for key, command in pairs(expected) do
+    assert(press("normal", key) == "mikahayahi launch " .. command)
+end
+assert(press("normal", "SHIFT + V") == "pkill -x pavucontrol || mikahayahi launch org.pulseaudio.pavucontrol pavucontrol")
+for _, key in ipairs({ "R", "V", "N", "SHIFT + N", "Q", "SHIFT + Q", "SHIFT + T", "SHIFT + B", "ALT + B" }) do
+    assert(not press("normal", key):find("mikahayahi launch ", 1, true))
 end
