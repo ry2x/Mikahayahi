@@ -1,0 +1,53 @@
+-- Run with lua tests/keybinds.lua from the repository root. No live Hyprland calls.
+package.path = "base/.config/hypr/?.lua;" .. package.path
+package.loaded["plugins.split-monitor-workspaces"] = {
+    move_to_workspace_silent = function() end,
+}
+local ws, windows, events = {}, {}, {}
+local bindings = { normal = {}, gaming = {} }
+local mode = "normal"
+local function noop() end
+hl = {
+    bind = function(key, action) bindings[mode][key] = action end,
+    define_submap = function(name, define)
+        mode = name
+        define()
+        mode = "normal"
+    end,
+    get_active_workspace = function() return ws end,
+    get_windows = function() return windows end,
+    dispatch = function(action) table.insert(events, action) end,
+    dsp = {
+        exec_cmd = function(cmd) return cmd end,
+        window = { close = function(opts) return opts and opts.window end, move = noop, fullscreen = noop },
+        focus = noop, exit = noop,
+    },
+}
+
+require("modules.keybinds.applications")
+require("modules.keybinds.workspace_game")
+
+local function press(group, key)
+    events = {}
+    bindings[group]["SUPER + " .. key]()
+    assert(#events == 1, group .. " " .. key .. " should dispatch exactly once")
+    return events[1]
+end
+
+local unrelated = { class = "other", title = "", workspace = ws }
+for group in pairs(bindings) do
+    for key, app in pairs({ D = "discord", A = "sonora" }) do
+        windows = { unrelated }
+        assert(press(group, key) == app)
+        local target = { class = app, title = "Playing", workspace = ws }
+        windows = { unrelated, target }
+        assert(press(group, key) == target)
+    end
+end
+
+local toggle = require("modules.utils").toggleWindowTray
+for _, title in ipairs({ "", false }) do
+    windows, events = { unrelated }, {}
+    toggle("discord", title or nil, "discord")
+    assert(#events == 1 and events[1] == "discord")
+end

@@ -13,8 +13,8 @@ F.toggleWindowTray = function(win_class, title, cmd)
     end
 
     for _, window in ipairs(hl.get_windows()) do
-        local match_class = win_class and window.class == win_class
-        local match_title = title and window.title == title
+        local match_class = win_class and win_class ~= "" and window.class == win_class
+        local match_title = title and title ~= "" and window.title == title
 
         if match_class or match_title then
             hl.dispatch(hl.dsp.window.close({ window = window }))
