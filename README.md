@@ -67,6 +67,7 @@ Review and adjust hardware- or user-specific files for your machine:
 - **Per-keyboard layout overrides**: `base/.config/hypr/modules/devices.lua`
 - **User avatar**: place or symlink your avatar image at `~/.face` (used by `hyprlock` and Kamimusubi by default)
 - **Personal Kamimusubi settings**: edit `~/.config/kamimusubi/config.json` (`weather.location`, `wallpaper.directory`, `externalApps`, etc.)
+- **Wallpaper folder**: the selector and random rotation use `wallpaper.directory` or default to `~/Pictures/Wallpapers`. Set `MIKAHAYAHI_WALLPAPER_DIR` before starting Hyprland only to override the folder and disable folder selection. Set `KAMIMUSUBI_CONFIG` to use a custom config file. After upgrading from a session that exported the default folder, start a fresh login session to clear the old override.
 - **External monitor brightness (`ddcutil`)**: add your user to the `i2c` group (`sudo usermod -aG i2c "$USER"`) and re-login
 
 ### 4. Generate Initial Theme & Enable User Services
