@@ -15,6 +15,7 @@ Usage: mikahayahi <command> [args...]
 Commands:
     theme <set FILE|random|refresh|status|bake-drawing> Apply or inspect Dark theme / pre-bake Drawing caches
     shell <restart|reload|status|dev [DIR]|prod>        Control Kamimusubi Quickshell service
+    lock                                                Lock the session via Kamimusubi (fallback: hyprlock)
     launch <desktop-id> <command> [args...]             Start an app and record its launcher history
     launch --browser                                   Open and record the default web browser
     ipc <target> <function> [args...]                   Call Kamimusubi IPC handler
@@ -163,6 +164,20 @@ case "${1:-}" in
     shell)
         shift
         run_kamimusubi_shell "$@"
+        ;;
+    lock)
+        if ( run_kamimusubi_ipc lock lock ) >/dev/null 2>&1; then
+            exit 0
+        fi
+        if command -v kamimusubi >/dev/null 2>&1; then
+            exec kamimusubi lock
+        fi
+        if command -v hyprlock >/dev/null 2>&1; then
+            pidof hyprlock >/dev/null 2>&1 && exit 0
+            exec hyprlock
+        fi
+        printf 'mikahayahi: lock failed and hyprlock is not installed\n' >&2
+        exit 1
         ;;
     launch)
         shift
