@@ -166,11 +166,13 @@ case "${1:-}" in
         run_kamimusubi_shell "$@"
         ;;
     lock)
+        if command -v kamimusubi >/dev/null 2>&1; then
+            if kamimusubi lock >/dev/null 2>&1; then
+                exit 0
+            fi
+        fi
         if ( run_kamimusubi_ipc lock lock ) >/dev/null 2>&1; then
             exit 0
-        fi
-        if command -v kamimusubi >/dev/null 2>&1; then
-            exec kamimusubi lock
         fi
         if command -v hyprlock >/dev/null 2>&1; then
             pidof hyprlock >/dev/null 2>&1 && exit 0

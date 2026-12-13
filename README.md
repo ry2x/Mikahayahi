@@ -65,7 +65,8 @@ Review and adjust hardware- or user-specific files for your machine:
 - **Monitors**: `base/.config/hypr/modules/constants.lua` (`primaryMonitor` / `secondaryMonitor`) and `base/.config/hypr/modules/monitors.lua`
 - **GPU / Cursor env vars**: `base/.config/hypr/modules/env.lua` (RDNA4 flags `AQ_MGPU_NO_EXPLICIT` / `HSA_OVERRIDE_GFX_VERSION`, cursor theme `M200`)
 - **Per-keyboard layout overrides**: `base/.config/hypr/modules/devices.lua`
-- **User avatar**: place or symlink your avatar image at `~/.face` (used by `hyprlock` and Kamimusubi by default)
+- **Lock screen**: `Super + L` (`base/.config/hypr/modules/keybinds/power.lua`) and `hypridle` (`base/.config/hypr/hypridle.conf`) invoke `mikahayahi lock`, which launches Kamimusubi's isolated Wayland session lock (`kamimusubi lock` → `modal-lock.qml` in its own systemd user scope) and falls back to `hyprlock` if unavailable. Reload Hyprland and restart `hypridle.service` after pulling this change.
+- **User avatar**: place or symlink your avatar image at `~/.face` (used by Kamimusubi's lock screen, Control Center, and `hyprlock` fallback)
 - **Personal Kamimusubi settings**: edit `~/.config/kamimusubi/config.json` (`weather.location`, `wallpaper.directory`, `externalApps`, etc.)
 - **Wallpaper folder**: the selector and random rotation use `wallpaper.directory` or default to `~/Pictures/Wallpapers`. Set `MIKAHAYAHI_WALLPAPER_DIR` before starting Hyprland only to override the folder and disable folder selection. Set `KAMIMUSUBI_CONFIG` to use a custom config file. After upgrading from a session that exported the default folder, start a fresh login session to clear the old override.
 - **External monitor brightness (`ddcutil`)**: add your user to the `i2c` group (`sudo usermod -aG i2c "$USER"`) and re-login
@@ -119,7 +120,8 @@ mikahayahi theme bake-drawing [--force] [--prune] [DIR]
 mikahayahi launch kitty kitty --title TempTerminal
 mikahayahi launch --browser
 
-# Kamimusubi shell control, dev/prod switching & IPC
+# Kamimusubi shell control, lock screen, dev/prod switching & IPC
+mikahayahi lock
 mikahayahi shell status
 mikahayahi shell reload
 mikahayahi shell restart
