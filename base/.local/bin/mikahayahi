@@ -79,8 +79,8 @@ launch_app() {
         return 2
     fi
 
-    # IPC is best-effort. A missing or stopped shell must not block startup.
-    run_kamimusubi_ipc launcher record "$desktop_id" </dev/null >/dev/null 2>&1 &
+    # IPC is best-effort. Double-fork so the launched app does not inherit an unreaped qs child after exec.
+    ( run_kamimusubi_ipc launcher record "$desktop_id" </dev/null >/dev/null 2>&1 & )
     if (( $# )); then
         exec -- "$@"
     fi
