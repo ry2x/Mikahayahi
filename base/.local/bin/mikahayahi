@@ -166,19 +166,20 @@ case "${1:-}" in
         run_kamimusubi_shell "$@"
         ;;
     lock)
+        # The launcher owns fallback and timeout handling. Retrying via IPC
+        # would turn an accepted but unconfirmed request into success.
         if command -v kamimusubi >/dev/null 2>&1; then
-            if kamimusubi lock >/dev/null 2>&1; then
-                exit 0
-            fi
+            exec kamimusubi lock
         fi
-        if ( run_kamimusubi_ipc lock lock ) >/dev/null 2>&1; then
-            exit 0
+        dir="${KAMIMUSUBI_DIR:-$HOME/Profile/Kamimusubi}"
+        if [[ -f "$dir/scripts/launch-lock.sh" ]]; then
+            exec bash "$dir/scripts/launch-lock.sh" "$dir"
         fi
         if command -v hyprlock >/dev/null 2>&1; then
-            pidof hyprlock >/dev/null 2>&1 && exit 0
+            pidof hyprlock >/dev/null 2>&1 && exit 2
             exec hyprlock
         fi
-        printf 'mikahayahi: lock failed and hyprlock is not installed\n' >&2
+        printf 'mikahayahi: no session locker is installed\n' >&2
         exit 1
         ;;
     launch)
