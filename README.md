@@ -95,7 +95,7 @@ systemctl --user enable --now \
     hyprpolkitagent.service
 ```
 
-Local hypridle hooks work without the remote desktop package. They use Kamimusubi for brightness, Hyprland for display power and the Caffeine-aware suspend script for automatic sleep. Installing the optional controller delegates these hooks to it so remote sessions keep their display policy.
+Local hypridle hooks work without the remote desktop package. They use Kamimusubi for brightness, Hyprland for display power and `mikahayahi suspend` (Caffeine-aware) for automatic sleep. Installing the optional controller delegates these hooks to it so remote sessions keep their display policy.
 
 ### 5. Build & Install System Packages (Optional)
 
@@ -122,8 +122,9 @@ mikahayahi theme bake-drawing [--force] [--prune] [DIR]
 mikahayahi launch kitty kitty --title TempTerminal
 mikahayahi launch --browser
 
-# Kamimusubi shell control, lock screen, dev/prod switching & IPC
+# Kamimusubi shell control, lock screen, suspend, dev/prod switching & IPC
 mikahayahi lock
+mikahayahi suspend
 mikahayahi shell status
 mikahayahi shell reload
 mikahayahi shell restart

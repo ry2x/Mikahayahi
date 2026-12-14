@@ -92,7 +92,7 @@ case "${1:-}" in
         case "$1" in
             --idle-dim) exec mikahayahi ipc brightness dim ;;
             --idle-brightness) exec mikahayahi ipc brightness restore ;;
-            --idle-suspend) exec "$HOME/.config/hypr/scripts/suspend.sh" ;;
+            --idle-suspend) exec mikahayahi suspend ;;
             --wake|--idle-off)
                 action=disable
                 if [[ "$1" == --wake ]]; then action=enable; fi

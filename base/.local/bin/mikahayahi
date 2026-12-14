@@ -16,6 +16,7 @@ Commands:
     theme <set FILE|random|refresh|status|bake-drawing> Apply or inspect Dark theme / pre-bake Drawing caches
     shell <restart|reload|status|dev [DIR]|prod>        Control Kamimusubi Quickshell service
     lock                                                Lock the session via Kamimusubi (fallback: hyprlock)
+    suspend                                             Suspend the system unless Kamimusubi Caffeine is active
     launch <desktop-id> <command> [args...]             Start an app and record its launcher history
     launch --browser                                   Open and record the default web browser
     ipc <target> <function> [args...]                   Call Kamimusubi IPC handler
@@ -61,6 +62,29 @@ run_kamimusubi_ipc() {
     fi
     local fallback_dir="${KAMIMUSUBI_DIR:-$HOME/Profile/Kamimusubi}"
     exec qs ipc -p "$fallback_dir" call "$@"
+}
+
+run_suspend() {
+    local caffeine_state=""
+    caffeine_state="$(run_kamimusubi_ipc caffeine status 2>/dev/null)" || caffeine_state=""
+    if [[ -z "$caffeine_state" && -s "${XDG_RUNTIME_DIR:-/tmp}/kamimusubi/caffeine-mode" ]]; then
+        caffeine_state="$(tr -d '[:space:]' < "${XDG_RUNTIME_DIR:-/tmp}/kamimusubi/caffeine-mode" 2>/dev/null || true)"
+    fi
+    if [[ "$caffeine_state" == "active" || "$caffeine_state" == "remote" ]]; then
+        notify-send -a "Mikahayahi" -i system-suspend "Suspend prevented" \
+            "Caffeine ($caffeine_state) is active in Kamimusubi." || true
+        return 0
+    fi
+
+    notify-send -a "Mikahayahi" -i system-suspend "Suspending" \
+        "Requesting system suspend." || true
+    local suspend_status=0
+    systemctl suspend || suspend_status=$?
+    if (( suspend_status != 0 )); then
+        notify-send -a "Mikahayahi" -i system-suspend -u critical "Suspend failed" \
+            "systemctl suspend failed (exit code: $suspend_status)." || true
+    fi
+    return "$suspend_status"
 }
 
 launch_app() {
@@ -180,6 +204,9 @@ case "${1:-}" in
         fi
         printf 'mikahayahi: no session locker is installed\n' >&2
         exit 1
+        ;;
+    suspend)
+        run_suspend
         ;;
     launch)
         shift

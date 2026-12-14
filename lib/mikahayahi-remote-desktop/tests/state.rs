@@ -316,15 +316,9 @@ fn standby_idle_keeps_capture_and_delegates_suspend_to_caffeine_hook() {
     f.desktop.idle("wake").unwrap();
     assert!(f.desktop.backend.0.borrow().monitors.iter().all(|m| m.dpms));
     f.desktop.idle("idle-suspend").unwrap();
-    assert!(
-        f.desktop
-            .backend
-            .0
-            .borrow()
-            .commands
-            .last()
-            .unwrap()
-            .ends_with("/.config/hypr/scripts/suspend.sh ")
+    assert_eq!(
+        f.desktop.backend.0.borrow().commands.last().unwrap(),
+        "mikahayahi suspend"
     );
 }
 

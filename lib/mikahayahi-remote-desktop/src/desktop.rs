@@ -407,12 +407,7 @@ impl<B: Backend> Desktop<B> {
             "idle-brightness" => self
                 .backend
                 .run("mikahayahi", &["ipc", "brightness", "restore"])?,
-            "idle-suspend" => {
-                // Keep Kamimusubi's caffeine check in the suspend hook.
-                let script = home()?.join(".config/hypr/scripts/suspend.sh");
-                self.backend
-                    .run(script.to_str().context("Non-UTF-8 suspend path")?, &[])?;
-            }
+            "idle-suspend" => self.backend.run("mikahayahi", &["suspend"])?,
             _ => bail!("Unknown idle action: {action}"),
         }
         Ok(())
