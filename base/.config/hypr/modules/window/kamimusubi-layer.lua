@@ -9,6 +9,7 @@ M.namespaces = {
     "kamimusubi-osd",
     "kamimusubi-launcher",
     "kamimusubi-clipboard",
+    "kamimusubi-emoji",
     "kamimusubi-wallpaper",
     "kamimusubi-notifications",
 }

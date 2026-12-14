@@ -1,7 +1,6 @@
 -- Keybinds for applications and Kamimusubi shell overlays
 local P = require("modules.constants")
 local F = require("modules.utils")
-local getRofiScript = F.getRofiScript
 
 local ApplicationBinds = {
     -- Applications
@@ -22,9 +21,7 @@ local ApplicationBinds = {
     { "N", "mikahayahi ipc panel toggle notifications", "󰂞 Notification" },
     { "SHIFT + N", "mikahayahi ipc panel toggle control-center", "󰒓 ControlCenter" },
     { "Q", "mikahayahi ipc panel toggle wallpaper", "󰸉 WallpaperSelector" },
-
-    -- Auxiliary pickers
-    { "Semicolon", getRofiScript("emoji-select.sh"), "󰞅 Emoji" },
+    { "Semicolon", "mikahayahi ipc panel toggle emoji", "󰞅 Emoji" },
 
     -- Shell & Theme
     { "SHIFT + B", "mikahayahi shell restart", "Restart Kamimusubi" },
