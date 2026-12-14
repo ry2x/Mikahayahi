@@ -59,29 +59,6 @@ cd ~/dotfiles/Mikahayahi
 stow -v base nvim-yazi
 ```
 
-#### Upgrading from the Stow-managed CLI
-
-Install the CLI package before the next login. Hyprland calls `mikahayahi lock` at startup. From the updated checkout, verify the installed binary and remove only links that point to this checkout's former scripts.
-
-```bash
-(cd packaging/mikahayahi-cli && makepkg -si) &&
-    /usr/bin/mikahayahi theme status &&
-    for name in mikahayahi mikahayahi-theme mikahayahi-remote; do
-        link="$HOME/.local/bin/$name"
-        if [[ -L "$link" && "$(realpath -m "$link")" == "$(realpath -m "base/.local/bin/$name")" ]]; then
-            unlink "$link"
-        fi
-    done
-stow -v base
-systemctl --user daemon-reload
-```
-
-Start a new zsh session to refresh command paths and completion. The next desktop login reloads Hyprland, hypridle and the Sunshine hook. To update Sunshine sooner, check `mikahayahi remote status` and run `systemctl --user try-restart mikahayahi-sunshine.service` when no remote session is active.
-
-> **Older Kamimusubi installations**
-> - Remove any old Stow symlink `~/.config/systemd/user/kamimusubi.service` so systemd picks up `/usr/lib/systemd/user/kamimusubi.service` from the `kamimusubi` package, then run `systemctl --user daemon-reload && systemctl --user reenable --now kamimusubi.service`.
-> - If `~/.config/kamimusubi` was previously a symlink into `base/`, back up `config.json`, replace the symlink with a real directory, and restore `config.json` there.
-
 ### 3. Machine-Specific Customization
 
 Review and adjust hardware- or user-specific files for your machine:
@@ -89,10 +66,10 @@ Review and adjust hardware- or user-specific files for your machine:
 - **Monitors**: `base/.config/hypr/modules/constants.lua` (`primaryMonitor` / `secondaryMonitor`) and `base/.config/hypr/modules/monitors.lua`
 - **GPU / Cursor env vars**: `base/.config/hypr/modules/env.lua` (RDNA4 flags `AQ_MGPU_NO_EXPLICIT` / `HSA_OVERRIDE_GFX_VERSION`, cursor theme `M200`)
 - **Per-keyboard layout overrides**: `base/.config/hypr/modules/devices.lua`
-- **Lock screen** — Hyprland startup, `Super + L` and hypridle use `mikahayahi lock`. If the CLI is missing during migration, they call `kamimusubi lock` directly or use `hyprlock` when both commands are absent. The selected locker handles its own fallback and timeout. A fresh desktop login picks up all three changes.
+- **Lock screen** — Hyprland startup, `Super + L` and hypridle use `mikahayahi lock`. If `mikahayahi` is unavailable, they fall back to `kamimusubi lock`, then to `hyprlock` if neither CLI is installed. The selected locker handles its own fallback and timeout.
 - **User avatar**: place or symlink your avatar image at `~/.face` (used by Kamimusubi's lock screen, Control Center, and `hyprlock` fallback)
 - **Personal Kamimusubi settings**: edit `~/.config/kamimusubi/config.json` (`weather.location`, `wallpaper.directory`, `externalApps`, etc.)
-- **Wallpaper folder**: the selector and random rotation use `wallpaper.directory` or default to `~/Pictures/Wallpapers`. Set `MIKAHAYAHI_WALLPAPER_DIR` before starting Hyprland only to override the folder and disable folder selection. Set `KAMIMUSUBI_CONFIG` to use a custom config file. After upgrading from a session that exported the default folder, start a fresh login session to clear the old override.
+- **Wallpaper folder**: the selector and random rotation use `wallpaper.directory` or default to `~/Pictures/Wallpapers`. Set `MIKAHAYAHI_WALLPAPER_DIR` before starting Hyprland only to override the folder and disable folder selection. Set `KAMIMUSUBI_CONFIG` to use a custom config file.
 - **External monitor brightness (`ddcutil`)**: add your user to the `i2c` group (`sudo usermod -aG i2c "$USER"`) and re-login
 
 ### 4. Generate Initial Theme & Enable User Services
@@ -130,7 +107,9 @@ mikahayahi pkg install remote-desktop
 mikahayahi pkg install system
 ```
 
-`mikahayahi-system` installs `/etc/systemd/system/getty@tty1.service.d/autologin.conf` (expanding `MIKAHAYAHI_AUTOLOGIN_USER`, defaulting to the build user) so TTY1 logs in automatically, launches Hyprland via `base/.config/zsh/.zprofile` with a persistent watchdog flag (`~/.local/state/mikahayahi/hypr-starting`, cleared after 15 seconds of live Hyprland startup), and immediately locks the session. TTY2–TTY6 remain standard password logins for recovery. If migrating from `greetd`, disable `greetd.service`, ensure `getty@tty1.service` is enabled, run `sudo systemctl daemon-reload`, and enable optional system timers (e.g. `system-maintenance.timer`, `cachyos-mirrorlist.timer`) or `mikahayahi-sunshine.service` as needed.
+`mikahayahi-system` installs `/etc/systemd/system/getty@tty1.service.d/autologin.conf` (expanding `MIKAHAYAHI_AUTOLOGIN_USER`, defaulting to the build user) so TTY1 logs in automatically, launches Hyprland via `base/.config/zsh/.zprofile` with a persistent watchdog flag (`~/.local/state/mikahayahi/hypr-starting`, cleared after 15 seconds of live Hyprland startup), and immediately locks the session. TTY2–TTY6 remain standard password logins for recovery.
+
+If `greetd` manages TTY1, disable `greetd.service`, ensure `getty@tty1.service` is enabled and run `sudo systemctl daemon-reload`. Enable optional system timers (e.g. `system-maintenance.timer`, `cachyos-mirrorlist.timer`) or `mikahayahi-sunshine.service` as needed.
 
 ## CLI Usage
 
@@ -173,15 +152,13 @@ mikahayahi pkg install all
 mikahayahi pkg remove all
 ```
 
-The old `mikahayahi-theme` and `mikahayahi-remote` names are symlinks to the same executable. Existing calls such as `mikahayahi remote --status`, `mikahayahi-remote --start` and `mikahayahi-theme random` still work. The Rust controller receives the path to the remote compatibility link through `REMOTE_DESKTOP_HOOK`.
-
-Run `mikahayahi cleanup-legacy` to preview cleanup. The packaged Bash helper only removes files with `--apply`. Add `--system` to include legacy system files.
+Run `mikahayahi cleanup-legacy` to preview which Ryprland files would be removed. The packaged Bash helper only removes files with `--apply`. Add `--system` to include legacy system files.
 
 ### Package updates
 
 After pulling changes, run `mikahayahi pkg install cli` to rebuild and install the CLI. The actions `build`, `install`, `status` and `remove` accept `cli`, `system`, `remote-desktop` and `all`. Omitting the target selects `all`, which includes only `system` and `remote-desktop`.
 
-`mikahayahi-system` requires `mikahayahi-cli` for session locking after TTY1 autologin. On older installations, update the CLI first and then run `mikahayahi pkg install system` to register this dependency with pacman. The CLI also refuses `pkg remove cli` while an older system package is installed.
+`mikahayahi-system` requires `mikahayahi-cli` for session locking after TTY1 autologin.
 
 For builds and installs, `MIKAHAYAHI_REPO` selects a specific checkout. Otherwise the CLI resolves the Stow link to `~/.config/mikahayahi/repo.marker` under `XDG_CONFIG_HOME`. Status and removal work independently of the checkout.
 
@@ -199,4 +176,6 @@ Kitty profiles share the `kitty` entry. Yazi is counted as `yazi` even when run 
 
 See the [CLI development checks](lib/mikahayahi-cli/README.md#development-checks). The Python suite builds a temporary CLI with both compatibility links and uses test doubles for desktop operations.
 
-To test a package build without installing it, run `packaging/mikahayahi-cli/src/mikahayahi --help`. The optional nested remote desktop integration test finds `mikahayahi-remote` on `PATH`. Prepend the package build's `src` directory to test that version.
+To test a package build without installing it, run `packaging/mikahayahi-cli/src/mikahayahi --help`.
+
+The CLI uses `REMOTE_DESKTOP_HOOK` to pass the path of `mikahayahi-remote` to the Rust controller. The optional nested remote desktop integration test finds `mikahayahi-remote` on `PATH`. Prepend the package build's `src` directory to test that version.
