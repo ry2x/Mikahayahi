@@ -2,12 +2,10 @@
 -- ┃ ┃┃┃┃┗┓ ┃ ┣┫┃┃ ┃ ┗┓
 -- ┗┛┗┛┛┗┗┛ ┻ ┛┗┛┗ ┻ ┗┛
 
-package.path = package.path .. ";./?.lua;./?/init.lua"
 local smw = require("plugins.split-monitor-workspaces")
 
 local M = {}
 
-M.hyprScript = "$HOME/.config/hypr/scripts"
 M.icon = "$HOME/.config/hypr/icons"
 
 M.terminal = "kitty"
@@ -22,6 +20,7 @@ M.mod = "SUPER"
 
 M.primaryMonitor = "DP-1"
 M.secondaryMonitor = "HDMI-A-1"
+M.remoteMonitor = "RMT-1"
 
 M.smw = smw
 

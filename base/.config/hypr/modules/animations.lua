@@ -15,7 +15,7 @@ hl.curve("bubbles", {
     points = { { 0.05, 0.9 }, { 0.1, 1.05 } }
 })
 
-hl.curve("liner", {
+hl.curve("linear", {
     type = "bezier",
     points = { { 1, 1 }, { 1, 1 } }
 })
@@ -42,8 +42,8 @@ local anims = {
     { "windowsIn",        3,  "open",    "popin 50%" },
     { "windowsOut",       3,  "close",   "popin 60%" },
     { "global",           5,  "bubbles", "" },
-    { "border",           1,  "liner",   "" },
-    { "borderangle",      30, "liner",   "loop" },
+    { "border",           1,  "linear",  "" },
+    { "borderangle",      30, "linear",  "loop" },
     { "fade",             10, "default", "" },
 
     { "workspacesIn",     4,  "bubbles", "slidevert" },

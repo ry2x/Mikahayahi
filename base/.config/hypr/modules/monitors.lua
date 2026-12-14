@@ -25,9 +25,9 @@ hl.monitor({
 })
 
 hl.monitor({
-    output = "RMT-1",
+    output = P.remoteMonitor,
     mode = "1920x1080@60",
-    scale = 1,
+    scale = "1",
     -- Keep the remote desktop outside the physical monitors' pointer edges.
     position = "10000x10000",
 })

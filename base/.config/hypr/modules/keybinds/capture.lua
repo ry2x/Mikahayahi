@@ -4,12 +4,12 @@ local mod = P.mod
 
 local captures = {
     -- screenshot
-    { mod .. "+S",         "hyprcrop monitor",    "Capture screen" },
-    { mod .. "+SHIFT + S", "hyprcrop freeze",     "Clipping screen" },
-    { "Print",             "hyprcrop all",        "Capture area" },
+    { mod .. " + S",         "hyprcrop monitor",            "Capture screen" },
+    { mod .. " + SHIFT + S", "hyprcrop freeze",             "Clipping screen" },
+    { "Print",               "hyprcrop all",                "Capture area" },
 
     -- record screen (uses Kamimusubi config.json audio preference)
-    { mod .. " + ALT + R", "mikahayahi ipc record toggle", "Record region" },
+    { mod .. " + ALT + R",   "mikahayahi ipc record toggle", "Record region" },
 }
 
 for _, capture in ipairs(captures) do

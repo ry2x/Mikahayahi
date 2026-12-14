@@ -4,10 +4,10 @@
 
 local window_modules = {
     "floating",
-    "window",
-    "window_game",
+    "general",
+    "game",
     "opacity",
-    "layer"
+    "layer",
 }
 
 for _, module in ipairs(window_modules) do

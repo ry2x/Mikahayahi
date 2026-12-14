@@ -38,13 +38,6 @@ hl.config({
     xwayland = {
         enabled = true,
         force_zero_scaling = true
-    },
-
-    -- fix render for gaming with RDNA4
-    render = {
-        -- direct_scanout = 0,
-        -- new_render_scheduling = false,
-        -- commit_timing_enabled = false
     }
 })
 

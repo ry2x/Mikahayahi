@@ -2,8 +2,6 @@
 -- ┃┃ ┃ ┃┃ ┗┓
 -- ┗┛ ┻ ┻┗┛┗┛
 
-local P = require("modules.constants")
-
 local F = {}
 
 F.toggleWindowTray = function(win_class, title, cmd)
@@ -30,10 +28,6 @@ end
 -- Discord and Sonora use the same name for their class, desktop ID and executable.
 F.toggleTrayApp = function(app)
     F.toggleWindowTray(app, nil, "mikahayahi launch " .. app .. " " .. app)
-end
-
-F.getHyprScript = function(name)
-    return P.hyprScript .. "/" .. name
 end
 
 F.sendNotification = function(image, title, message)

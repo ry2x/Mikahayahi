@@ -13,16 +13,6 @@ hl.window_rule({
     no_blur = true
 })
 
--- Hide sensitive windows from screen sharing
-hl.window_rule({
-    match = { class = "^(1password)$" },
-    tag = "+hide"
-})
-hl.window_rule({
-    match = { tag = "hide" },
-    no_screen_share = true
-})
-
 -- Focus urgent windows
 hl.on("window.urgent",
     function(win)

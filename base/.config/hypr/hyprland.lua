@@ -5,6 +5,8 @@
 -- SPDX-FileCopyrightText: 2026 Ry2X
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
+package.path = package.path .. ";./?.lua;./?/init.lua"
+
 -- environment variables
 require("modules.env")
 
@@ -20,19 +22,19 @@ require("modules.devices")
 -- monitors
 require("modules.monitors")
 
--- settings (misc, layouts, plugin etc)
+-- settings (misc, layouts, xwayland)
 require("modules.settings")
 
--- workspaces
+-- workspaces (split-monitor-workspaces & per-workspace layout state)
 require("modules.workspace")
 
--- decorations (tearing setting)
+-- decorations (gaps, borders, blur, shadows, tearing)
 require("modules.decorations")
 
 -- animations
 require("modules.animations")
 
--- window rules
+-- window & layer rules
 require("modules.window")
 
 -- keybinds

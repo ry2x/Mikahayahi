@@ -5,13 +5,13 @@
 local keybind_modules = {
     "applications",
     "workspace",
-    "workspace_game",
+    "game",
     "window",
     "power",
     "capture",
-    "fnkey"
+    "fnkey",
 }
-    
+
 for _, module in ipairs(keybind_modules) do
     require("modules.keybinds." .. module)
 end

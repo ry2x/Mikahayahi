@@ -9,7 +9,7 @@ hl.config({
     general = {
         -- Gaps (frameless layout aligned with Kamimusubi's 8px outer bar margin)
         gaps_in = 5,
-        gaps_out = { top = 10, right = 10, bottom = 10, left = 8 },
+        gaps_out = { top = 8, right = 8, bottom = 8, left = 5 },
         gaps_workspaces = 50,
 
         -- Borders (rotating active gradient doubles as compositor liveness indicator)

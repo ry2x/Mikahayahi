@@ -1,19 +1,13 @@
 -- Window rules for opacity settings
 for _, class in ipairs({
-    "^(org.pulseaudio.pavucontrol)$",
+    "^(org\\.pulseaudio\\.pavucontrol)$",
     "^(nm-connection-editor)$",
     "^(blueman-manager)$",
-    "^(org.kde.polkit-kde-authentication-agent-1)$",
-    "^(org.freedesktop.impl.portal.desktop.gtk)$",
-    "^(org.freedesktop.impl.portal.desktop.hyprland)$",
+    "^(hyprpolkitagent)$",
+    "^(org\\.freedesktop\\.impl\\.portal\\.desktop\\.gtk)$",
+    "^(org\\.freedesktop\\.impl\\.portal\\.desktop\\.hyprland)$",
     "^(gcr-prompter)$",
-    "^([Rr]ofi)$",
-    "^(SourceGit)$",
-    "^(jetbrains-idea-ce)$",
-    "^(jetbrains-rustrover)$",
-    "^(jetbrains-idea)$",
-    "^(com.github.tchx84.Flatseal)$",
-    "^(com.obsproject.Studio)$",
+    "^(com\\.obsproject\\.Studio)$",
 }) do
     hl.window_rule({
         match = { class = class },

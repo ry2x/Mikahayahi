@@ -1,18 +1,31 @@
 -- Layer rules (Penpot 10 / Background Materials + utility overlays)
-local kamimusubi_layer = require("modules.window.kamimusubi-layer")
 
-kamimusubi_layer.apply(hl)
-
+-- Kamimusubi Quickshell surfaces (24px blur, 68%+ opaque surfaces)
 for _, namespace in ipairs({
-    "hyprcrop-freeze",
+    "kamimusubi-bar",
+    "kamimusubi-panel",
+    "kamimusubi-osd",
+    "kamimusubi-launcher",
+    "kamimusubi-clipboard",
+    "kamimusubi-emoji",
+    "kamimusubi-wallpaper",
+    "kamimusubi-notifications",
 }) do
     hl.layer_rule({
-        match = { namespace = namespace },
+        match = { namespace = "^" .. namespace .. "$" },
         blur = true,
         blur_popups = true,
-        ignore_alpha = 0.58,
+        ignore_alpha = 0.5,
     })
 end
+
+-- Utility overlays
+hl.layer_rule({
+    match = { namespace = "hyprcrop-freeze" },
+    blur = true,
+    blur_popups = true,
+    ignore_alpha = 0.58,
+})
 
 -- Disable xray across all layers
 hl.layer_rule({
