@@ -22,11 +22,6 @@ output_path = '~/.config/bat/themes/matugen-bat-colors.tmTheme'
 input_path = '~/.config/matugen/templates/matugen-sonora.json'
 output_path = '~/.config/sonora/themes/matugen.json'
 
-# Rofi
-[templates.rofi]
-input_path = '~/.config/matugen/templates/matugen-rofi.rasi'
-output_path = '~/.config/rofi/matugen/matugen-rofi.rasi'
-
 # Hyprland (above 0.5.5)
 [templates.hyprland]
 input_path = '~/.config/matugen/templates/matugen-hyprland.lua'

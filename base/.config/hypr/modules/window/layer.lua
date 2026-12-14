@@ -4,7 +4,6 @@ local kamimusubi_layer = require("modules.window.kamimusubi-layer")
 kamimusubi_layer.apply(hl)
 
 for _, namespace in ipairs({
-    "rofi",
     "hyprcrop-freeze",
 }) do
     hl.layer_rule({

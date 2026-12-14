@@ -8,7 +8,6 @@ local smw = require("plugins.split-monitor-workspaces")
 local M = {}
 
 M.hyprScript = "$HOME/.config/hypr/scripts"
-M.rofiScript = "$HOME/.config/rofi/scripts"
 M.icon = "$HOME/.config/hypr/icons"
 
 M.terminal = "kitty"

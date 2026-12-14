@@ -32,10 +32,6 @@ F.toggleTrayApp = function(app)
     F.toggleWindowTray(app, nil, "mikahayahi launch " .. app .. " " .. app)
 end
 
-F.getRofiScript = function(name)
-    return "pkill -u \"$USER\" -x rofi 2>/dev/null || " .. P.rofiScript .. "/" .. name
-end
-
 F.getHyprScript = function(name)
     return P.hyprScript .. "/" .. name
 end

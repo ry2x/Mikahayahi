@@ -11,7 +11,6 @@ __pycache__/
 
 # Generated Matugen outputs inside Stow-linked config dirs
 base/.config/kitty/matugen/
-base/.config/rofi/matugen/
 base/.config/hypr/matugen/
 base/.config/hypr/hyprlock/matugen/
 base/.config/Kvantum/matugen/
