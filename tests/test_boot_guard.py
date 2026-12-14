@@ -46,6 +46,8 @@ class BootGuardTest(unittest.TestCase):
 
     def load_autostart_commands(self):
         lua_code = (
+            f"package.path = '{AUTOSTART.parents[1]}/?.lua;' .. package.path; "
+            "package.loaded['plugins.split-monitor-workspaces'] = {}; "
             "local cmds = {}; "
             "hl = { "
             "  on = function(ev, fn) if ev == 'hyprland.start' then fn() end end, "
@@ -98,9 +100,26 @@ class BootGuardTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertFalse(self.flag.exists())
 
-    def test_autostart_locks_immediately_and_clears_watchdog_when_alive(self):
+    def test_autostart_and_idle_select_one_locker(self):
+        lock = self.load_autostart_commands()[0]
+        idle = (AUTOSTART.parents[1] / "hypridle.conf").read_text().splitlines()
+        self.assertIn("lock_cmd = " + lock, [line.strip() for line in idle])
+        self.stub("hyprlock", 'echo hyprlock >> "$HOME/locks"')
+        for name, expected, status in [
+            (None, "hyprlock", 0),
+            ("kamimusubi", "kamimusubi lock", 0),
+            ("mikahayahi", "mikahayahi lock", 2),
+        ]:
+            if name:
+                self.stub(name, f'echo "{name} $*" >> "$HOME/locks"; exit {status}')
+            proc = subprocess.run(["/usr/bin/sh", "-c", lock], env=self.env, timeout=3)
+            self.assertEqual(proc.returncode, status)
+            log = self.home / "locks"
+            self.assertEqual(log.read_text().splitlines(), [expected])
+            log.unlink()
+
+    def test_autostart_clears_watchdog_when_alive(self):
         cmds = self.load_autostart_commands()
-        self.assertEqual(cmds[0], "mikahayahi lock")
         watchdog_cmd = next(c for c in cmds if "hypr-starting" in c)
 
         self.stub("sleep", 'echo "$1" > "$HOME/slept"')

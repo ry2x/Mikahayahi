@@ -7,11 +7,14 @@ are changed; the test Sunshine host listens only on loopback ports 51084/51110.
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import time
 
-script = str(Path(__file__).resolve().parents[3] / 'base/.local/bin/mikahayahi-remote')
+script = shutil.which('mikahayahi-remote')
+if not script:
+    raise SystemExit('Install mikahayahi-cli or add its build directory to PATH')
 parent = os.environ.copy()
 # Leave room for Hyprland's instance signature in Unix socket paths (107 bytes).
 root = Path(tempfile.mkdtemp(prefix='rd-'))

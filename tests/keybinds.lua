@@ -25,11 +25,13 @@ hl = {
 }
 
 require("modules.keybinds.applications")
-require("modules.keybinds.workspace_game")
+require("modules.keybinds.game")
 
 local function press(group, key)
     events = {}
-    bindings[group]["SUPER + " .. key]()
+    local action = bindings[group]["SUPER + " .. key]
+    if type(action) == "string" then return action end
+    action()
     assert(#events == 1, group .. " " .. key .. " should dispatch exactly once")
     return events[1]
 end
@@ -67,3 +69,8 @@ assert(press("normal", "SHIFT + V") == "pkill -x pavucontrol || mikahayahi launc
 for _, key in ipairs({ "R", "V", "N", "SHIFT + N", "Q", "SHIFT + Q", "SHIFT + T", "SHIFT + B", "ALT + B" }) do
     assert(not press("normal", key):find("mikahayahi launch ", 1, true))
 end
+assert(press("normal", "SHIFT + Q") == "mikahayahi theme random")
+assert(press("normal", "SHIFT + T") == "mikahayahi theme refresh")
+require("modules.keybinds.power")
+assert(press("normal", "L") == require("modules.constants").lock)
+assert(press("normal", "CTRL + Escape") == "mikahayahi remote stop")

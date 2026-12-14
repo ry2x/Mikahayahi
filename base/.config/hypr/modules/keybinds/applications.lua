@@ -26,8 +26,8 @@ local ApplicationBinds = {
     -- Shell & Theme
     { "SHIFT + B",      "mikahayahi shell restart",                                            "Restart Kamimusubi" },
     { "ALT + B",        "mikahayahi ipc shell reload",                                         "Reload Kamimusubi Theme" },
-    { "SHIFT + Q",      "mikahayahi-theme random",                                             "RandomWallpaper" },
-    { "SHIFT + T",      "mikahayahi-theme refresh",                                            "RefreshTheme" },
+    { "SHIFT + Q",      "mikahayahi theme random",                                             "RandomWallpaper" },
+    { "SHIFT + T",      "mikahayahi theme refresh",                                            "RefreshTheme" },
 }
 
 for _, bind in ipairs(ApplicationBinds) do

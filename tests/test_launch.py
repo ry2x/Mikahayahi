@@ -7,7 +7,7 @@ import time
 import unittest
 
 
-CLI = Path(__file__).resolve().parents[1] / "base/.local/bin/mikahayahi"
+from cli_bin import CLI
 
 
 class KeybindLaunchTest(unittest.TestCase):
@@ -42,6 +42,18 @@ class KeybindLaunchTest(unittest.TestCase):
         self.assertEqual(self.launch("kitty", "example", "--title", "a b", "$HOME"), 0)
         self.assertEqual((self.base / "args").read_text(), "--title\na b\n$HOME\n")
         self.check_record("kitty")
+
+    def test_executable_text_without_shebang(self):
+        script = self.base / "plain text"
+        script.write_text('printf "%s\\n" "$@" > "$HOME/args"\nexit 23\n')
+        script.chmod(0o755)
+        self.assertEqual(self.launch("plain", "./plain text", "--title", "a b", "$HOME"), 23)
+        self.assertEqual((self.base / "args").read_text(), "--title\na b\n$HOME\n")
+        self.check_record("plain")
+
+    def test_missing_script_interpreter(self):
+        (self.base / "example").write_text("#!/nonexistent/mikahayahi-interpreter\n")
+        self.assertEqual(self.launch("bad", "example"), 126)
 
     def test_browser_uses_one_lookup(self):
         self.assertEqual(self.launch("--browser"), 0)

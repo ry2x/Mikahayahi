@@ -1,0 +1,68 @@
+# Maintainer: Ry2X
+
+pkgname=mikahayahi-cli
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='Mikahayahi desktop CLI and zsh completion'
+arch=('x86_64')
+url='https://github.com/ry2x/Mikahayahi'
+license=('GPL-3.0-or-later')
+depends=('bash' 'coreutils' 'pacman' 'systemd')
+makedepends=('go>=1.23')
+checkdepends=('python' 'zsh' 'lua')
+optdepends=(
+    'kamimusubi: shell, launcher history and IPC'
+    'quickshell: IPC fallback for local checkouts'
+    'hyprland: display controls'
+    'hyprlock: fallback session locker'
+    'procps-ng: check for an existing hyprlock instance'
+    'matugen: theme generation'
+    'skwd-paper-bin: wallpaper transitions'
+    'awww: fallback wallpaper support'
+    'skwd-deck-bin: Drawing cache generation'
+    'skwd-drawing-model: Drawing model'
+    'mikahayahi-remote-desktop: Sunshine and remote display control'
+    'gtk3: launch the default browser'
+    'xdg-utils: resolve the default browser'
+    'libnotify: desktop notifications'
+    'sudo: package removal and system cleanup'
+    'zsh: shell completion'
+)
+options=('!lto')
+
+_repo_dir="$startdir/../.."
+
+build() {
+    cd "$_repo_dir/lib/mikahayahi-cli"
+    # Mirror the installed layout so the development CLI can find its helper.
+    local prefix="$srcdir/usr"
+    CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o "$prefix/bin/mikahayahi" .
+    ln -sf mikahayahi "$prefix/bin/mikahayahi-theme"
+    ln -sf mikahayahi "$prefix/bin/mikahayahi-remote"
+    install -Dm755 "$_repo_dir/scripts/cleanup-ryprland-legacy.sh" \
+        "$prefix/lib/mikahayahi/cleanup-ryprland-legacy.sh"
+    mkdir -p "$prefix/share/zsh/site-functions"
+    "$prefix/bin/mikahayahi" completion zsh > "$prefix/share/zsh/site-functions/_mikahayahi"
+    for name in mikahayahi mikahayahi-theme mikahayahi-remote; do
+        ln -sf "usr/bin/$name" "$srcdir/$name"
+    done
+}
+
+check() {
+    cd "$_repo_dir/lib/mikahayahi-cli"
+    go test -mod=readonly ./...
+    go vet -mod=readonly ./...
+    cd "$_repo_dir"
+    MIKAHAYAHI_TEST_BINDIR="$srcdir/usr/bin" python -B -m unittest discover -s tests
+    lua tests/keybinds.lua
+    zsh -n "$srcdir/usr/share/zsh/site-functions/_mikahayahi"
+}
+
+package() {
+    install -Dm755 "$srcdir/usr/bin/mikahayahi" "$pkgdir/usr/bin/mikahayahi"
+    ln -s mikahayahi "$pkgdir/usr/bin/mikahayahi-theme"
+    ln -s mikahayahi "$pkgdir/usr/bin/mikahayahi-remote"
+    install -Dm644 "$srcdir/usr/share/zsh/site-functions/_mikahayahi" "$pkgdir/usr/share/zsh/site-functions/_mikahayahi"
+    install -Dm755 "$srcdir/usr/lib/mikahayahi/cleanup-ryprland-legacy.sh" \
+        "$pkgdir/usr/lib/mikahayahi/cleanup-ryprland-legacy.sh"
+}

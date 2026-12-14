@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-CLI = Path(__file__).resolve().parents[1] / "base/.local/bin/mikahayahi"
+from cli_bin import CLI
 
 
 class LockTest(unittest.TestCase):

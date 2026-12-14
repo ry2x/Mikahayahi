@@ -2,11 +2,12 @@
 
 pkgname=mikahayahi-system
 pkgver=0.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='System-wide getty@tty1 autologin and maintenance timers for Mikahayahi'
 arch=('any')
 license=('GPL-3.0-or-later')
 depends=(
+    'mikahayahi-cli'
     'systemd'
     'util-linux'
 )

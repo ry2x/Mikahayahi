@@ -25,7 +25,7 @@ hl.on("hyprland.start",
 
         local autostart = {
             -- Immediately lock the autologged-in session (Kamimusubi lock with hyprlock fallback)
-            "mikahayahi lock",
+            require("modules.constants").lock,
 
             -- Clear boot watchdog flag once Hyprland stays alive and responsive for 15 seconds
             [[sh -c 'sleep 15 && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl version >/dev/null 2>&1 && rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/mikahayahi/hypr-starting"']],
@@ -37,7 +37,7 @@ hl.on("hyprland.start",
             -- (mikahayahi-wallpaper-restore, cliphist, fcitx5, hypridle, kamimusubi, polkit, sunshine)
             "dbus-update-activation-environment --systemd " .. env_vars
                 .. " && systemctl --user start hyprland-session.target"
-                .. " && mikahayahi-remote --start",
+                .. " && mikahayahi remote start",
 
             -- hyprland ecosystem
             "hyprpm reload -n",

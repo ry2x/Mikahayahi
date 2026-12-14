@@ -4,9 +4,7 @@ import subprocess
 import tempfile
 import unittest
 
-BASE = Path(__file__).resolve().parents[1] / "base"
-HOOK = BASE / ".local/bin/mikahayahi-remote"
-MIKAHAYAHI = BASE / ".local/bin/mikahayahi"
+from cli_bin import CLI as MIKAHAYAHI, HOOK
 ACTIONS = ["--idle-dim", "--idle-brightness", "--idle-off", "--wake", "--idle-suspend"]
 
 
