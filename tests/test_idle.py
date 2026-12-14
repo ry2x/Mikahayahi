@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 BASE = Path(__file__).resolve().parents[1] / "base"
-HOOK = BASE / ".local/bin/remote-desktop.sh"
+HOOK = BASE / ".local/bin/mikahayahi-remote"
 MIKAHAYAHI = BASE / ".local/bin/mikahayahi"
 ACTIONS = ["--idle-dim", "--idle-brightness", "--idle-off", "--wake", "--idle-suspend"]
 

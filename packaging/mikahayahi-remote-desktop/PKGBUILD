@@ -2,7 +2,7 @@
 
 pkgname=mikahayahi-remote-desktop
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Hyprland / Sunshine remote desktop display controller for Mikahayahi'
 arch=('x86_64')
 license=('GPL-3.0-or-later')

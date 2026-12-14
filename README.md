@@ -122,9 +122,10 @@ mikahayahi theme bake-drawing [--force] [--prune] [DIR]
 mikahayahi launch kitty kitty --title TempTerminal
 mikahayahi launch --browser
 
-# Kamimusubi shell control, lock screen, suspend, dev/prod switching & IPC
+# Kamimusubi shell control, lock screen, suspend, remote desktop, dev/prod switching & IPC
 mikahayahi lock
 mikahayahi suspend
+mikahayahi remote --status
 mikahayahi shell status
 mikahayahi shell reload
 mikahayahi shell restart

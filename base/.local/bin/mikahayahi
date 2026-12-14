@@ -14,6 +14,7 @@ Usage: mikahayahi <command> [args...]
 
 Commands:
     theme <set FILE|random|refresh|status|bake-drawing> Apply or inspect Dark theme / pre-bake Drawing caches
+    remote <--start|--stop|--status|--restore|...>      Control Sunshine remote desktop & idle display hooks
     shell <restart|reload|status|dev [DIR]|prod>        Control Kamimusubi Quickshell service
     lock                                                Lock the session via Kamimusubi (fallback: hyprlock)
     suspend                                             Suspend the system unless Kamimusubi Caffeine is active
@@ -183,6 +184,10 @@ case "${1:-}" in
     theme)
         shift
         exec mikahayahi-theme "$@"
+        ;;
+    remote)
+        shift
+        exec mikahayahi-remote "$@"
         ;;
     shell)
         shift

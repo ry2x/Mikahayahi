@@ -37,7 +37,7 @@ hl.on("hyprland.start",
             -- (mikahayahi-wallpaper-restore, cliphist, fcitx5, hypridle, kamimusubi, polkit, sunshine)
             "dbus-update-activation-environment --systemd " .. env_vars
                 .. " && systemctl --user start hyprland-session.target"
-                .. " && remote-desktop.sh --start",
+                .. " && mikahayahi-remote --start",
 
             -- hyprland ecosystem
             "hyprpm reload -n",

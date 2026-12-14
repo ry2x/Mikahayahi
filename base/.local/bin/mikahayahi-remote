@@ -18,7 +18,7 @@ else
     CONTROLLER="$LEGACY_CONTROLLER"
 fi
 
-export REMOTE_DESKTOP_HOOK="$SCRIPT_DIR/remote-desktop.sh"
+export REMOTE_DESKTOP_HOOK="$SCRIPT_DIR/mikahayahi-remote"
 
 notify_kamimusubi_remote() {
     local action="$1"
@@ -31,7 +31,7 @@ notify_kamimusubi_remote() {
 
 help() {
     cat <<'EOF'
-Usage: remote-desktop.sh [options]
+Usage: mikahayahi-remote [options]
 
 Options:
   -h, --help     Show this help message

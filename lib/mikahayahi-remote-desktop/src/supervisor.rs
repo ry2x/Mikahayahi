@@ -123,7 +123,7 @@ pub fn sunshine_command() -> Result<Command> {
     };
     let hook = env::var_os("REMOTE_DESKTOP_HOOK")
         .map(Into::into)
-        .unwrap_or(home()?.join(".local/bin/remote-desktop.sh"));
+        .unwrap_or(home()?.join(".local/bin/mikahayahi-remote"));
     command_for_config(&config, &hook)
 }
 

@@ -43,5 +43,5 @@ hl.config({
 
 -- Reapply streaming-only overrides after reloading the local configuration.
 hl.on("config.reloaded", function()
-    hl.exec_cmd("remote-desktop.sh --sync")
+    hl.exec_cmd("mikahayahi-remote --sync")
 end)

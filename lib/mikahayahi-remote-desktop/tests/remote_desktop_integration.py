@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-script = str(Path(__file__).resolve().parents[3] / 'base/.local/bin/remote-desktop.sh')
+script = str(Path(__file__).resolve().parents[3] / 'base/.local/bin/mikahayahi-remote')
 parent = os.environ.copy()
 # Leave room for Hyprland's instance signature in Unix socket paths (107 bytes).
 root = Path(tempfile.mkdtemp(prefix='rd-'))
