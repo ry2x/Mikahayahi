@@ -1,181 +1,51 @@
 # Mikahayahi
 
-Dark-only Arch Linux / Hyprland (Hyprlua) dotfiles, theming pipeline, and Arch Linux system packaging, designed to pair with [Kamimusubi](https://github.com/ry2x/Kamimusubi) (Quickshell).
+Mikahayahi sets up a dark Hyprland desktop on Arch Linux with [Kamimusubi](https://github.com/ry2x/Kamimusubi) as its Quickshell interface. A wallpaper sets the colors across the desktop. Sunshine uses a virtual display (`RMT-1`) when a remote session connects.
 
-## Repository Layout
-
-| Path | Description |
-| --- | --- |
-| `base/` | GNU Stow package for user dotfiles (`hypr`, `matugen`, `kitty`, `zsh`, `systemd --user`, theme hooks) |
-| `nvim-yazi/` | GNU Stow package for Neovim and Yazi configurations |
-| `packaging/mikahayahi-cli/` | Arch package for the CLI, compatibility links, zsh completion and cleanup helper |
-| `packaging/mikahayahi-remote-desktop/` | Arch `PKGBUILD` building and installing `/usr/bin/mikahayahi-remote-desktop` |
-| `packaging/mikahayahi-system/` | Arch `PKGBUILD` managing `getty@tty1` autologin and system maintenance timers |
-| [`lib/mikahayahi-cli/`](lib/mikahayahi-cli/README.md) | Go module for the Cobra CLI |
-| `lib/mikahayahi-remote-desktop/` | Rust display & Sunshine supervisor for on-demand virtual output (`RMT-1`) |
-| `system/` | Source files packaged by `mikahayahi-system` |
-| `scripts/` | Maintenance helpers (`cleanup-ryprland-legacy.sh`) |
-
-## Key Design Choices
-
-- **Location-Independent Stow + Pacman**: Clone `Mikahayahi` to **any directory** and link user dotfiles with GNU Stow (`base/`, `nvim-yazi/`). The `mikahayahi-cli` package installs the CLI in `/usr/bin`. Only package builds and installs need the checkout. Kamimusubi is installed independently as an Arch package (`kamimusubi`) and writes personal settings to `~/.config/kamimusubi/config.json` outside Stow. Arch `PKGBUILD`s manage system files under `/etc` and `/usr`.
-- **Dark-Only Matugen Pipeline**: `mikahayahi theme` applies wallpapers via `skwd-paper-v2` (with `awww` fallback and optional AI `Drawing` transitions via `skwd-deck-bin` + `skwd-drawing-model`), generates dark palettes via `matugen -m dark --source-color-index 0` (including `~/.cache/kamimusubi/theme.json` and `skwd-paper-palette.json`), and executes hooks in `~/.config/mikahayahi/theme-hooks.d/` (including ImageMagick diagonal-cut `launcher_bg.png` generation).
-- **Session Services (`systemd --user`)**: Coordinates `kamimusubi` (from the `kamimusubi` package), `mikahayahi-wallpaper-restore`, `cliphist`, `fcitx5`, `hypridle`, `hyprpolkitagent`, and optional `mikahayahi-sunshine`.
-- **On-Demand Remote Desktop**: `RMT-1` stays inactive during local use and activates automatically when Sunshine remote sessions connect, notifying Kamimusubi via IPC.
-
-## Prerequisites
-
-- **Arch Linux** with **Hyprland 0.57+** (Hyprlua config support), `hypridle`, `hyprlock`, `hyprpolkitagent`, `xdg-desktop-portal-hyprland`
-- Install `base-devel` for Arch package builds. The CLI package uses Go 1.23+ at build time and Python, Lua and zsh during checks.
-- **Core desktop & dotfiles tools**: `stow`, `kitty`, `zsh`, `starship`, `thunar`, `fcitx5`, `fcitx5-mozc`, `qt6ct`, `kvantum`, `nwg-look`
-- **AUR (recommended)**: `skwd-paper-bin` (wallpaper transitions), `hyprcrop` (screenshots)
-- **AUR (optional)**:
-  - `skwd-deck-bin` + `skwd-drawing-model` (opt-in AI `Drawing` / `Drawing (Rainbow)` wallpaper transitions)
-  - `par_tui`, `missioncenter`, `pavucontrol`, `blueman`, `nm-connection-editor` (default external app launchers)
-- **Hyprland plugin (optional)**: `hyprland-scroll-overview` (`scrolloverview`) via `hyprpm` for scroll workspace overview (`split-monitor-workspaces` is vendored in `base/.config/hypr/plugins/`)
+Start here to install both projects together. Pacman manages the applications and system packages. GNU Stow links the dotfiles from this checkout, so **keep the checkout in place**.
 
 ## Installation
 
-### 1. Install Kamimusubi (Arch Package)
+Use an up-to-date **Arch Linux x86_64** system with Git, sudo access and a CPU supported by the [CachyOS optimized repositories](https://wiki.cachyos.org/features/optimized_repos/). Run the installer as your login user. Full setup requires a working systemd user session and the standard `~/.config` directory.
 
-Build and install [Kamimusubi](https://github.com/ry2x/Kamimusubi) via its `PKGBUILD` (installs `/usr/share/kamimusubi`, `/usr/bin/kamimusubi`, `/usr/lib/systemd/user/kamimusubi.service`, and shell dependencies):
+> [!IMPORTANT]
+> Both installation modes use CachyOS packages. Adding the repositories changes pacman configuration and runs a system upgrade.
+>
+> A full install can enable **TTY1 autologin** for your zsh account. Review [login and recovery](docs/Installation.md#tty1-autologin) and [monitor settings](docs/Desktop.md#before-starting-hyprland) before proceeding.
 
-```bash
-git clone https://github.com/ry2x/Kamimusubi.git
-cd Kamimusubi/packaging/kamimusubi
-makepkg -si
-kamimusubi init-config
-```
+### Preview the changes
 
-### 2. Install the CLI and link dotfiles with GNU Stow
-
-You can place `Mikahayahi` anywhere (e.g. `~/dotfiles/Mikahayahi` or `~/Profile/Mikahayahi`):
+Install Git with `sudo pacman -S git` if needed. Choose a permanent location for the checkout.
 
 ```bash
 git clone https://github.com/ry2x/Mikahayahi.git ~/dotfiles/Mikahayahi
 cd ~/dotfiles/Mikahayahi
-(cd packaging/mikahayahi-cli && makepkg -si)
-/usr/bin/mikahayahi --help
-stow -v base nvim-yazi
+./install.sh --dry-run
 ```
 
-### 3. Machine-Specific Customization
+The preview runs without sudo or downloads. Review the package choices, service decisions and any file conflicts. If Stow is missing, the installer checks conflicts after installing it.
 
-Review and adjust hardware- or user-specific files for your machine:
+### Choose an installation mode
 
-- **Monitors**: `base/.config/hypr/modules/constants.lua` (`primaryMonitor` / `secondaryMonitor`) and `base/.config/hypr/modules/monitors.lua`
-- **GPU / Cursor env vars**: `base/.config/hypr/modules/env.lua` (RDNA4 flags `AQ_MGPU_NO_EXPLICIT` / `HSA_OVERRIDE_GFX_VERSION`, cursor theme `M200`)
-- **Per-keyboard layout overrides**: `base/.config/hypr/modules/devices.lua`
-- **Lock screen** — Hyprland startup, `Super + L` and hypridle use `mikahayahi lock`. If `mikahayahi` is unavailable, they fall back to `kamimusubi lock`, then to `hyprlock` if neither CLI is installed. The selected locker handles its own fallback and timeout.
-- **User avatar**: place or symlink your avatar image at `~/.face` (used by Kamimusubi's lock screen, Control Center, and `hyprlock` fallback)
-- **Personal Kamimusubi settings**: edit `~/.config/kamimusubi/config.json` (`weather.location`, `wallpaper.directory`, `externalApps`, etc.)
-- **Wallpaper folder**: the selector and random rotation use `wallpaper.directory` or default to `~/Pictures/Wallpapers`. Set `MIKAHAYAHI_WALLPAPER_DIR` before starting Hyprland only to override the folder and disable folder selection. Set `KAMIMUSUBI_CONFIG` to use a custom config file.
-- **External monitor brightness (`ddcutil`)**: add your user to the `i2c` group (`sudo usermod -aG i2c "$USER"`) and re-login
+| Goal | Command |
+| --- | --- |
+| Install packages and configure the desktop | `./install.sh` |
+| Install packages only, without setting up a new desktop or enabling new autologin | `./install.sh --packages-only` |
 
-### 4. Generate Initial Theme & Enable User Services
+Add `--dry-run` to either command to preview it. Both modes ask about Drawing transitions, Discord, Sonora and the Mozc dictionary.
 
-Run `mikahayahi theme set` once to generate `~/.cache/kamimusubi/theme.json`, `skwd-paper-palette.json`, and `launcher_bg.png`:
+## First session
 
-```bash
-mikahayahi theme set /path/to/wallpaper.jpg
+After a full install, check your [display and keyboard settings](docs/Desktop.md#before-starting-hyprland). If Hyprland does not start automatically, run `start-hyprland` from a TTY. The first session picks a wallpaper locally and generates the theme.
 
-# Optional: pre-bake Drawing caches for all wallpapers (if skwd-deck-bin + skwd-drawing-model are installed)
-mikahayahi theme bake-drawing
-```
+Press **Super + Return** for a terminal, **Super + R** for the launcher or **Super + Shift + N** for Control Center.
 
-Enable the session user services:
+## Documentation
 
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now \
-    kamimusubi.service \
-    mikahayahi-wallpaper-restore.service \
-    cliphist.service \
-    fcitx5.service \
-    hypridle.service \
-    hyprpolkitagent.service
-```
-
-Local hypridle hooks work without the remote desktop package. They use Kamimusubi for brightness, Hyprland for display power and `mikahayahi suspend` (Caffeine-aware) for automatic sleep. Installing the optional controller delegates these hooks to it so remote sessions keep their display policy.
-
-### 5. Build & Install System Packages (Optional)
-
-Requires `cargo` for `mikahayahi-remote-desktop`:
-
-```bash
-mikahayahi pkg install remote-desktop
-mikahayahi pkg install system
-```
-
-`mikahayahi-system` installs `/etc/systemd/system/getty@tty1.service.d/autologin.conf` (expanding `MIKAHAYAHI_AUTOLOGIN_USER`, defaulting to the build user) so TTY1 logs in automatically, launches Hyprland via `base/.config/zsh/.zprofile` with a persistent watchdog flag (`~/.local/state/mikahayahi/hypr-starting`, cleared after 15 seconds of live Hyprland startup), and immediately locks the session. TTY2–TTY6 remain standard password logins for recovery.
-
-If `greetd` manages TTY1, disable `greetd.service`, ensure `getty@tty1.service` is enabled and run `sudo systemctl daemon-reload`. Enable optional system timers (e.g. `system-maintenance.timer`, `cachyos-mirrorlist.timer`) or `mikahayahi-sunshine.service` as needed.
-
-## CLI Usage
-
-```bash
-# Theme & wallpaper
-mikahayahi theme set /path/to/wallpaper.png
-mikahayahi theme random
-mikahayahi theme restore
-mikahayahi theme refresh
-mikahayahi theme status
-mikahayahi theme bake-drawing [--force] [--prune] [DIR]
-
-# Launch an application and report its desktop ID to the active Kamimusubi shell
-mikahayahi launch kitty kitty --title TempTerminal
-mikahayahi launch --browser
-
-# Kamimusubi shell control, lock screen, suspend, remote desktop, dev/prod switching & IPC
-mikahayahi lock
-mikahayahi suspend
-mikahayahi remote status
-mikahayahi remote start
-mikahayahi remote restore
-mikahayahi remote stop
-mikahayahi shell status
-mikahayahi shell reload
-mikahayahi shell restart
-mikahayahi shell dev /path/to/Kamimusubi
-mikahayahi shell prod
-mikahayahi shell init-config
-mikahayahi shell path
-mikahayahi ipc shell status
-mikahayahi ipc panel toggle launcher
-
-# Manage Arch PKGBUILDs
-mikahayahi pkg status
-mikahayahi pkg status cli
-mikahayahi pkg build cli
-mikahayahi pkg install cli
-mikahayahi pkg install all
-mikahayahi pkg remove all
-```
-
-Run `mikahayahi cleanup-legacy` to preview which Ryprland files would be removed. The packaged Bash helper only removes files with `--apply`. Add `--system` to include legacy system files.
-
-### Package updates
-
-After pulling changes, run `mikahayahi pkg install cli` to rebuild and install the CLI. The actions `build`, `install`, `status` and `remove` accept `cli`, `system`, `remote-desktop` and `all`. Omitting the target selects `all`, which includes only `system` and `remote-desktop`.
-
-`mikahayahi-system` requires `mikahayahi-cli` for session locking after TTY1 autologin.
-
-For builds and installs, `MIKAHAYAHI_REPO` selects a specific checkout. Otherwise the CLI resolves the Stow link to `~/.config/mikahayahi/repo.marker` under `XDG_CONFIG_HOME`. Status and removal work independently of the checkout.
-
-### zsh completion
-
-The package generates `/usr/share/zsh/site-functions/_mikahayahi` with `mikahayahi completion zsh`. The existing `compinit` loads it automatically. Try Tab after `mikahayahi ipc panel toggle `, `mikahayahi pkg install ` or `mikahayahi theme set `. IPC suggestions come from a static list mirroring Kamimusubi's `core/Ipc.qml`. New or custom handlers still work before the list is updated.
-
-### Launcher history
-
-Application shortcuts use `mikahayahi launch <desktop-id> <command> [args...]`. The command runs independently of Kamimusubi. An asynchronous IPC call records the desktop ID when the shell is available. Browser shortcuts resolve the default desktop entry once and report it after a successful `gtk-launch`.
-
-Kitty profiles share the `kitty` entry. Yazi is counted as `yazi` even when run in Kitty. Discord, Sonora and the volume mixer count only on the launch branch. Closing a window, opening a panel, switching a theme and running the package updater do not affect scores.
-
-## CLI development
-
-See the [CLI development checks](lib/mikahayahi-cli/README.md#development-checks). The Python suite builds a temporary CLI with both compatibility links and uses test doubles for desktop operations.
-
-To test a package build without installing it, run `packaging/mikahayahi-cli/src/mikahayahi --help`.
-
-The CLI uses `REMOTE_DESKTOP_HOOK` to pass the path of `mikahayahi-remote` to the Rust controller. The optional nested remote desktop integration test finds `mikahayahi-remote` on `PATH`. Prepend the package build's `src` directory to test that version.
+| Guide | What you can do |
+| --- | --- |
+| [Installation](docs/Installation.md) | Review package choices, GPU drivers, CPU microcode, backups and login changes |
+| [Desktop](docs/Desktop.md) | Configure displays, shortcuts, wallpapers, Wi-Fi, Bluetooth and Sunshine |
+| [Commands](docs/Commands.md) | Control the shell, change themes, launch apps and manage remote sessions |
+| [Troubleshooting](docs/Troubleshooting.md) | Resolve Stow conflicts, recover a failed login or diagnose missing services |
+| [Maintenance](docs/Maintenance.md) | Update packages, locate source files and run development checks |
