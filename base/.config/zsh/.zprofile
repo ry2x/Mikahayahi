@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Start the graphical session only on TTY1, guarded by a persistent watchdog flag.
-if [[ -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} && "${XDG_VTNR:-}" == "1" ]] &&
-    (( $+commands[start-hyprland] )); then
+if [[ -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} && "${XDG_VTNR:-}" == "1" ]]; then
     _state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/mikahayahi"
     _boot_flag="${_state_dir}/hypr-starting"
 
-    if [[ -e "$_boot_flag" ]]; then
+    if (( ! $+commands[start-hyprland] )); then
+        print -u2 "[mikahayahi] start-hyprland is unavailable."
+    elif [[ -e "$_boot_flag" ]]; then
         print -u2 ""
         print -u2 "[mikahayahi] Previous Hyprland startup did not complete cleanly (flag exists: $_boot_flag)."
         print -u2 "[mikahayahi] Autostart skipped for recovery."
@@ -25,4 +26,8 @@ if [[ -z ${DISPLAY:-} && -z ${WAYLAND_DISPLAY:-} && "${XDG_VTNR:-}" == "1" ]] &&
     fi
 
     unset _state_dir _boot_flag
+    # Only recovery reaches this point. Never leave an autologged-in shell
+    # behind if console authentication is unavailable or interrupted.
+    print -u2 "[mikahayahi] Authenticate to enter the recovery shell, or use TTY2."
+    vlock --current || exit 1
 fi

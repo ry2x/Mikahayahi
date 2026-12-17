@@ -2,34 +2,30 @@
 
 pkgname=mikahayahi-system
 pkgver=0.2.0
-pkgrel=2
-pkgdesc='System-wide getty@tty1 autologin and maintenance timers for Mikahayahi'
+pkgrel=3
+pkgdesc='System maintenance timers and optional TTY1 autologin for Mikahayahi'
 arch=('any')
 license=('GPL-3.0-or-later')
 depends=(
     'mikahayahi-cli'
     'systemd'
     'util-linux'
+    'kbd'
 )
 optdepends=(
     'rkhunter: weekly rootkit scan timer'
     'rate-mirrors: CachyOS mirrorlist update timer'
     'paru: AUR cache pruning in system-maintenance'
 )
-backup=(
-    'etc/systemd/system/getty@tty1.service.d/autologin.conf'
-)
+_autologin_user=${MIKAHAYAHI_AUTOLOGIN_USER:-}
+if [[ -n $_autologin_user ]]; then
+    backup=('etc/systemd/system/getty@tty1.service.d/autologin.conf')
+fi
 install=mikahayahi-system.install
 
 _sys_dir="$startdir/../../system"
 
 package() {
-    local _autologin_user="${MIKAHAYAHI_AUTOLOGIN_USER:-${SUDO_USER:-$USER}}"
-    if [[ -z "$_autologin_user" || "$_autologin_user" == "root" || ! "$_autologin_user" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
-        error "Invalid MIKAHAYAHI_AUTOLOGIN_USER: '${_autologin_user}' (must be a non-root local username)"
-        return 1
-    fi
-
     # Executables
     install -Dm755 "$_sys_dir/usr/bin/system-maintenance.sh" "$pkgdir/usr/bin/system-maintenance.sh"
     install -Dm755 "$_sys_dir/usr/bin/update-cachyos-mirrors.sh" "$pkgdir/usr/bin/update-cachyos-mirrors.sh"
@@ -41,6 +37,12 @@ package() {
     done
 
     # getty@tty1 autologin drop-in
+    [[ -n $_autologin_user ]] || return 0
+    if [[ $_autologin_user == root || ! $_autologin_user =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+        error "Invalid MIKAHAYAHI_AUTOLOGIN_USER: '${_autologin_user}' (must be a non-root local username)"
+        return 1
+    fi
+
     install -d -m 755 "$pkgdir/etc/systemd/system/getty@tty1.service.d"
     sed "s|@USER@|${_autologin_user}|g" \
         "$_sys_dir/etc/systemd/system/getty@tty1.service.d/autologin.conf" \

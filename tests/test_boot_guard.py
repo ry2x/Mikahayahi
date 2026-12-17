@@ -22,6 +22,7 @@ class BootGuardTest(unittest.TestCase):
         for name in ("date", "mkdir", "rm", "sh", "sync"):
             (self.bin / name).symlink_to("/usr/bin/" + name)
         self.stub("start-hyprland", 'echo started >> "$HOME/started"')
+        self.stub("vlock", 'echo "$@" >> "$HOME/auth"; exit "${AUTH_STATUS:-0}"')
         self.env = {
             "HOME": str(self.home),
             "XDG_STATE_HOME": str(self.state),
@@ -70,6 +71,7 @@ class BootGuardTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertTrue(self.flag.is_file())
         self.assertTrue(self.flag.read_text().strip())
+        self.assertFalse((self.home / "auth").exists())
         self.assertEqual((self.home / "started").read_text(), "started\n")
 
     def test_tty1_existing_flag_skips_autostart_for_recovery(self):
@@ -81,6 +83,23 @@ class BootGuardTest(unittest.TestCase):
         self.assertTrue(self.flag.is_file())
         self.assertIn("Autostart skipped for recovery", proc.stderr)
         self.assertIn(str(self.flag), proc.stderr)
+        self.assertEqual((self.home / "auth").read_text(), "--current\n")
+
+    def test_recovery_cannot_continue_without_authentication(self):
+        self.flag.parent.mkdir(parents=True)
+        self.flag.touch()
+        for status in ("1", "130"):
+            proc = self.run_zprofile(XDG_VTNR="1", AUTH_STATUS=status)
+            self.assertNotEqual(proc.returncode, 0)
+        (self.bin / "vlock").unlink()
+        self.assertNotEqual(self.run_zprofile(XDG_VTNR="1").returncode, 0)
+        self.assertFalse((self.home / "started").exists())
+
+    def test_unwritable_watchdog_requires_authentication(self):
+        self.state.touch()
+        proc = self.run_zprofile(XDG_VTNR="1", AUTH_STATUS="1")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual((self.home / "auth").read_text(), "--current\n")
 
     def test_non_tty1_and_gui_sessions_are_skipped(self):
         for env in (
@@ -93,12 +112,14 @@ class BootGuardTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertFalse(self.flag.exists())
             self.assertFalse((self.home / "started").exists())
+            self.assertFalse((self.home / "auth").exists())
 
     def test_missing_start_hyprland_does_not_create_flag(self):
         (self.bin / "start-hyprland").unlink()
         proc = self.run_zprofile(XDG_VTNR="1")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertFalse(self.flag.exists())
+        self.assertEqual((self.home / "auth").read_text(), "--current\n")
 
     def test_autostart_and_idle_select_one_locker(self):
         lock = self.load_autostart_commands()[0]

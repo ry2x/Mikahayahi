@@ -1,19 +1,12 @@
 post_install() {
     echo "==> Mikahayahi system files installed."
-    echo "    Configured getty@tty1 autologin: /etc/systemd/system/getty@tty1.service.d/autologin.conf"
-    echo "    If migrating from greetd, disable it and ensure getty@tty1 is enabled:"
-    echo "      sudo systemctl disable greetd.service"
-    echo "      sudo systemctl enable getty@tty1.service"
-    echo "      sudo systemctl daemon-reload"
+    if [ -f /etc/systemd/system/getty@tty1.service.d/autologin.conf ]; then
+        echo "    Review /etc/systemd/system/getty@tty1.service.d/autologin.conf before starting getty@tty1."
+    fi
     echo "    Enable desired maintenance timers manually, e.g.:"
     echo "      sudo systemctl enable --now system-maintenance.timer cachyos-mirrorlist.timer"
 }
 
 post_upgrade() {
-    echo "==> Mikahayahi system files upgraded."
-    echo "    Review /etc/systemd/system/getty@tty1.service.d/autologin.conf and run:"
-    echo "      sudo systemctl daemon-reload"
-    echo "    If migrating from greetd, disable it and ensure getty@tty1 is enabled:"
-    echo "      sudo systemctl disable greetd.service"
-    echo "      sudo systemctl enable getty@tty1.service"
+    post_install
 }
