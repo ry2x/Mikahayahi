@@ -43,7 +43,7 @@ hl.on("hyprland.start",
             "hyprpm reload -n",
 
             -- user applications
-            "discord --start-minimized",
+            [[sh -c 'command -v discord >/dev/null || exit 0; exec discord --start-minimized']],
         }
 
         for _, cmd in ipairs(autostart) do

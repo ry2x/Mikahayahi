@@ -139,6 +139,13 @@ class BootGuardTest(unittest.TestCase):
             self.assertEqual(log.read_text().splitlines(), [expected])
             log.unlink()
 
+    def test_autostart_skips_unavailable_discord(self):
+        cmd = next(c for c in self.load_autostart_commands() if "discord" in c)
+        subprocess.run(["/usr/bin/sh", "-c", cmd], env=self.env, check=True, timeout=3)
+        self.stub("discord", 'echo "$*" > "$HOME/discord-args"')
+        subprocess.run(["/usr/bin/sh", "-c", cmd], env=self.env, check=True, timeout=3)
+        self.assertEqual((self.home / "discord-args").read_text().strip(), "--start-minimized")
+
     def test_autostart_clears_watchdog_when_alive(self):
         cmds = self.load_autostart_commands()
         watchdog_cmd = next(c for c in cmds if "hypr-starting" in c)
