@@ -99,6 +99,45 @@ func TestRandomAndRefresh(t *testing.T) {
 	}
 }
 
+func TestInitialWallpaperSeedsDefaultPicker(t *testing.T) {
+	home := isolated(t)
+	th := New()
+	hypr := home + "/hypr"
+	write(t, hypr+"/lockdead.png", "not a wallpaper")
+	if _, err := th.initialWallpaper(hypr); err == nil {
+		t.Fatal("picked unrelated artwork")
+	}
+	write(t, hypr+"/wall1.png", "bundled")
+	wp, err := th.initialWallpaper(hypr)
+	if err != nil || filepath.Dir(wp) != th.directory {
+		t.Fatalf("seed: %q %v", wp, err)
+	}
+	if data, err := os.ReadFile(wp); err != nil || string(data) != "bundled" {
+		t.Fatalf("copied wallpaper: %q %v", data, err)
+	}
+	write(t, wp, "personal")
+	if err := copyWallpaper(hypr+"/wall1.png", wp); !os.IsExist(err) {
+		t.Fatalf("expected exclusive creation: %v", err)
+	}
+	if data, _ := os.ReadFile(wp); string(data) != "personal" {
+		t.Fatal("overwrote existing wallpaper")
+	}
+}
+
+func TestInitialWallpaperDoesNotPopulateCustomDirectory(t *testing.T) {
+	home := isolated(t)
+	t.Setenv("MIKAHAYAHI_WALLPAPER_DIR", "~/unmounted")
+	th := New()
+	hypr := home + "/hypr"
+	write(t, hypr+"/wall0.png", "bundled")
+	if wp, err := th.initialWallpaper(hypr); err != nil || wp != hypr+"/wall0.png" {
+		t.Fatalf("fallback: %q %v", wp, err)
+	}
+	if _, err := os.Stat(th.directory); !os.IsNotExist(err) {
+		t.Fatal("created a user-configured wallpaper directory")
+	}
+}
+
 func TestDrawing(t *testing.T) {
 	home := isolated(t)
 	t.Setenv("SKWD_DRAWING_HOME", home)

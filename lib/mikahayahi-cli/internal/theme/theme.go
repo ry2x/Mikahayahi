@@ -205,9 +205,6 @@ func (t *Theme) applyLocked(file, prev string, display bool) error {
 	if !process.Available("matugen") {
 		return fail("Required command not found: matugen")
 	}
-	if err = t.save(wp); err != nil {
-		return err
-	}
 	var args []string
 	if paths.File(t.matugen) {
 		args = []string{"-c", t.matugen}
@@ -216,6 +213,10 @@ func (t *Theme) applyLocked(file, prev string, display bool) error {
 	c.Stderr = os.Stderr
 	if err = c.Run(); err != nil {
 		return fail("matugen failed for %s", wp)
+	}
+	// A failed first render must not pin an unusable wallpaper for later logins.
+	if err = t.save(wp); err != nil {
+		return err
 	}
 	if display {
 		t.display(wp, prev)

@@ -1,5 +1,5 @@
 [Unit]
-Description=Restore wallpaper and refresh Mikahayahi Dark theme
+Description=Initialize or restore the wallpaper and refresh the Mikahayahi dark theme
 PartOf=graphical-session.target
 After=graphical-session.target
 

@@ -1,7 +1,7 @@
 # Maintainer: Ry2X
 
 pkgname=mikahayahi-cli
-pkgver=0.2.1
+pkgver=0.2.2
 pkgrel=1
 pkgdesc='Mikahayahi desktop CLI and zsh completion'
 arch=('x86_64')

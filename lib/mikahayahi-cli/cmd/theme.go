@@ -31,7 +31,7 @@ func themeCmd() *cobra.Command {
 	bake.ValidArgsFunction = dirs
 	c.AddCommand(set, bake,
 		command("random", "Apply a random wallpaper", cobra.NoArgs, func([]string) error { return theme.New().Random() }),
-		command("restore", "Restore the wallpaper and refresh the theme", cobra.NoArgs, func([]string) error { return theme.New().Restore() }),
+		command("restore", "Restore the saved wallpaper or choose the first one, then refresh the theme", cobra.NoArgs, func([]string) error { return theme.New().Restore() }),
 		command("refresh", "Regenerate the current theme", cobra.NoArgs, func([]string) error { return theme.New().Refresh() }),
 		command("status", "Show the current wallpaper", cobra.NoArgs, func([]string) error { return theme.New().Status() }))
 	return c

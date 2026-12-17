@@ -186,6 +186,47 @@ echo "$3" > "$HOME/display"
         for file in (state, self.home / "display", self.home / "palette"):
             self.assertEqual(file.read_text(), f"{b}\n")
 
+    def test_first_restore_initializes_once_from_configured_directory(self):
+        config = self.home / "settings.json"
+        self.env["KAMIMUSUBI_CONFIG"] = str(config)
+        config.write_text('{"wallpaper":{"directory":"~/my images"}}')
+        wp = self.home / "my images/nested/photo.JPG"
+        wp.parent.mkdir(parents=True)
+        wp.touch()
+        self.stub("skwd-paper-v2")
+        self.stub("matugen")
+        hooks = self.home / ".config/mikahayahi/theme-hooks.d"
+        hooks.mkdir(parents=True)
+        hook = hooks / "launcher"
+        hook.write_text('#!/bin/sh\necho "$THEME_WALLPAPER" >> "$HOME/calls"\n')
+        hook.chmod(0o755)
+        self.invoke(CLI, "theme", "restore")
+        self.assertEqual((self.home / ".local/share/bg").resolve(), wp)
+        self.assertIn(f"wallpaper={wp}\n", self.invoke(CLI, "theme", "status"))
+        config.write_text('{"wallpaper":{"directory":"~/other"}}')
+        (self.home / "other").mkdir()
+        (self.home / "other/new.png").touch()
+        self.invoke(CLI, "theme", "restore")
+        self.assertEqual(self.log.read_text().splitlines(), [
+            f"skwd-paper-v2 apply * {wp} --replace-all",
+            f"matugen image {wp} -m dark --source-color-index 0",
+            str(wp),
+        ] * 2)
+
+    def test_first_restore_retries_after_failed_palette(self):
+        self.env["MIKAHAYAHI_WALLPAPER_DIR"] = str(self.home)
+        wp = self.home / "first.png"
+        wp.touch()
+        self.stub("awww")
+        self.stub("matugen", "exit 1")
+        self.invoke(CLI, "theme", "restore", code=1)
+        self.assertFalse((self.home / ".local/share/bg").is_symlink())
+        self.assertFalse((self.home / ".local/state/mikahayahi/theme/current-wallpaper").exists())
+        self.stub("matugen")
+        self.invoke(CLI, "theme", "restore")
+        self.assertIn(f"awww img {wp} --transition-type none", self.log.read_text().splitlines())
+        self.assertEqual((self.home / ".local/share/bg").resolve(), wp)
+
     def test_restore_skwd_without_transition(self):
         wp = self.home / "saved image.png"
         wp.touch()
@@ -221,6 +262,11 @@ fi""")
         ])
 
     def test_restore_awww_failure_stops_refresh(self):
+        wp = self.home / "saved.png"
+        wp.touch()
+        state = self.home / ".local/state/mikahayahi/theme/current-wallpaper"
+        state.parent.mkdir(parents=True)
+        state.write_text(f"{wp}\n")
         self.stub("awww", 'if [ "$1" = restore ]; then exit 7; fi')
         self.stub("matugen")
         self.invoke(CLI, "theme", "restore", code=7)

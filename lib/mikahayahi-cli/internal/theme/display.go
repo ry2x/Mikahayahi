@@ -37,20 +37,28 @@ func (t *Theme) skwd(args ...string) *exec.Cmd {
 // palette generation and hooks from running.
 func (t *Theme) Restore() error {
 	return t.withLock(func(wp string) error {
+		firstLogin := wp == ""
+		if firstLogin {
+			var err error
+			wp, err = t.initialWallpaper("/usr/share/hypr")
+			if err != nil {
+				return fail("%v", err)
+			}
+		}
 		if process.Available("skwd-paper-v2") {
 			if paths.File(wp) {
 				cmd := exec.Command("skwd-paper-v2", "apply", "*", wp, "--replace-all")
 				cmd.Stderr = os.Stderr
 				_ = cmd.Run()
 			}
-		} else if err := restoreAwww(); err != nil {
+		} else if err := restoreAwww(wp, firstLogin); err != nil {
 			return err
 		}
 		return t.refreshLocked(wp)
 	})
 }
 
-func restoreAwww() error {
+func restoreAwww(wp string, firstLogin bool) error {
 	// The daemon starts alongside the restore service. Try restore even if
 	// it never answered a readiness probe.
 	if process.Available("awww") {
@@ -60,6 +68,9 @@ func restoreAwww() error {
 			}
 			time.Sleep(100 * time.Millisecond)
 		}
+	}
+	if firstLogin {
+		return process.Run(exec.Command("awww", "img", wp, "--transition-type", "none"))
 	}
 	return process.Run(exec.Command("awww", "restore"))
 }
