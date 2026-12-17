@@ -4,7 +4,15 @@
 
 Use the [quick start](../README.md#installation) to clone Mikahayahi and preview the installation. This guide explains what [install.sh](../install.sh) changes and which settings it preserves.
 
+## Requirements
+
+Use an up-to-date **Arch Linux x86_64** system with Git, sudo access and a CPU supported by the [CachyOS optimized repositories](https://wiki.cachyos.org/features/optimized_repos/). Install Git with `sudo pacman -S --needed git` if needed.
+
+Both modes use CachyOS packages. Adding the repositories changes pacman configuration and runs a system upgrade. Before a full install, review [TTY1 autologin](#tty1-autologin) and [monitor settings](Desktop.md#before-starting-hyprland).
+
 ## Choose a mode
+
+Run `./install.sh` for full desktop setup or `./install.sh --packages-only` to install packages without configuring the desktop.
 
 | Step | Full install | `--packages-only` |
 | --- | --- | --- |
