@@ -21,17 +21,33 @@ After unlocking, press **Super + Return** to open Kitty. Check the shell and wal
 
 ## Shortcuts
 
+Mikahayahi defines these Hyprland shortcuts in [applications.lua](../base/.config/hypr/modules/keybinds/applications.lua) and [power.lua](../base/.config/hypr/modules/keybinds/power.lua). The default modifier is Super, set by `M.mod` in [constants.lua](../base/.config/hypr/modules/constants.lua).
+
+### Kamimusubi
+
+| Shortcut | Action |
+| --- | --- |
+| Super + R | Toggle the application launcher |
+| Super + Shift + N | Toggle Control Center |
+| Super + N | Toggle Notification Center |
+| Super + V | Toggle clipboard history |
+| Super + Semicolon | Toggle the emoji picker |
+| Super + Q | Toggle the wallpaper selector |
+| Super + X | Toggle the power menu |
+| Super + L | Lock the session |
+| Super + Alt + B | Reload Kamimusubi settings and theme |
+| Super + Shift + B | Restart Kamimusubi |
+
+### Applications and themes
+
 | Shortcut | Action |
 | --- | --- |
 | Super + Return | Open Kitty |
-| Super + R | Open the application launcher |
-| Super + E / Super + Shift + E | Open Thunar / Yazi |
+| Super + E | Open Thunar |
+| Super + Shift + E | Open Yazi |
 | Super + W | Open the default browser |
-| Super + V | Open clipboard history |
-| Super + N / Super + Shift + N | Open notifications / Control Center |
-| Super + Q / Super + Shift + Q | Choose a wallpaper / pick one at random |
+| Super + Shift + Q | Pick a random wallpaper |
 | Super + Shift + T | Regenerate theme colors |
-| Super + L | Lock the session |
 
 See [all keybindings](../base/.config/hypr/modules/keybinds/). Split-monitor workspaces are [bundled](../base/.config/hypr/plugins/split-monitor-workspaces/). The optional scroll workspace overview uses `hyprland-scroll-overview` via `hyprpm`.
 
