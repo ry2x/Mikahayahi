@@ -37,6 +37,11 @@ func (t *Theme) skwd(args ...string) *exec.Cmd {
 // palette generation and hooks from running.
 func (t *Theme) Restore() error {
 	return t.withLock(func(wp string) error {
+		sel := t.selection(wp)
+		if sel.Kind != "static" {
+			return t.restoreMotion(sel)
+		}
+		wp = sel.Source
 		firstLogin := wp == ""
 		if firstLogin {
 			var err error
@@ -45,6 +50,7 @@ func (t *Theme) Restore() error {
 				return fail("%v", err)
 			}
 		}
+
 		if process.Available("skwd-paper-v2") {
 			if paths.File(wp) {
 				cmd := exec.Command("skwd-paper-v2", "apply", "*", wp, "--replace-all")
@@ -75,18 +81,24 @@ func restoreAwww(wp string, firstLogin bool) error {
 	return process.Run(exec.Command("awww", "restore"))
 }
 
-func (t *Theme) display(wp, prev string) {
+func (t *Theme) display(next, prev selection, drawSource string) error {
 	if !process.Available("skwd-paper-v2") {
-		_ = exec.Command("awww", "img", wp, "--transition-type", "grow", "--transition-pos", "0.5,0.5", "--transition-fps", "60", "--transition-duration", "0.8").Run()
-		return
+		if next.Kind != "static" {
+			return fail("Video and Wallpaper Engine playback require skwd-paper-v2")
+		}
+		return exec.Command("awww", "img", next.Source, "--transition-type", "grow", "--transition-pos", "0.5,0.5", "--transition-fps", "60", "--transition-duration", "0.8").Run()
 	}
-	if prev == wp || !paths.File(prev) {
-		prev = ""
+	prevFrom := prev.Poster
+	if prev.Source == next.Source || !paths.File(prevFrom) {
+		prevFrom = ""
 	}
 	effect, duration := t.effect, t.duration
 	if effect == "drawing" || effect == "drawing-rainbow" {
-		if t.draw(wp, prev) {
-			return
+		if drawSource == "" {
+			drawSource = next.Poster
+		}
+		if t.draw(next, prevFrom, drawSource) {
+			return nil
 		}
 		effect = "ink-splash"
 	}
@@ -104,28 +116,37 @@ func (t *Theme) display(wp, prev string) {
 			}
 		}
 	}
-	args := []string{"apply", "*", wp, "--replace-all"}
+	args := []string{"apply", "*", next.Source}
+	if next.Kind != "static" {
+		args = append(args, "--kind", next.Kind, "--mute", "true")
+	}
+	args = append(args, "--replace-all")
 	if effect != "none" {
 		args = append(args, "--transition", "--effect", effect)
-		if prev != "" {
-			args = append(args, "--transition-from", prev)
+		if prevFrom != "" {
+			args = append(args, "--transition-from", prevFrom)
 		}
 		if duration >= 50 && duration <= 10000 {
 			args = append(args, "--duration-ms", strconv.Itoa(duration))
 		}
 	}
-	_ = t.skwd(args...).Run()
+	cmd := t.skwd(args...)
+	cmd.Stderr = os.Stderr
+	return cmd.Run()
 }
 
-func (t *Theme) draw(wp, prev string) bool {
-	if !t.canDraw() {
+func (t *Theme) draw(next selection, prevFrom, drawSource string) bool {
+	if !t.canDraw() || drawSource == "" {
 		return false
 	}
-	sha, err := checksum(wp)
+	if resolved, err := canonical(drawSource); err == nil {
+		drawSource = resolved
+	}
+	sha, err := checksum(drawSource)
 	if err != nil {
 		return false
 	}
-	artifact, _, err := t.prepare(context.Background(), wp, sha, false)
+	artifact, _, err := t.prepare(context.Background(), drawSource, sha, false)
 	if err != nil {
 		return false
 	}
@@ -146,8 +167,11 @@ func (t *Theme) draw(wp, prev string) bool {
 			"colours":  map[string][]int{"paper": {241, 238, 229}, "ink": {0, 0, 0}},
 		},
 	}
-	if prev != "" {
-		transition["from"] = prev
+	if next.Kind != "static" {
+		transition["drawing_source"] = drawSource
+	}
+	if prevFrom != "" {
+		transition["from"] = prevFrom
 	}
 	if t.duration >= 50 && t.duration <= 20000 {
 		transition["duration_ms"] = t.duration
@@ -157,11 +181,15 @@ func (t *Theme) draw(wp, prev string) bool {
 		if output.Name == "" {
 			continue
 		}
-		assignments = append(assignments, map[string]any{
+		assignment := map[string]any{
 			"outputs":    []string{output.Name},
-			"source":     map[string]string{"kind": "static", "path": wp},
+			"source":     map[string]string{"kind": next.Kind, "path": next.Source},
 			"transition": transition,
-		})
+		}
+		if next.Kind != "static" {
+			assignment["mute"] = true
+		}
+		assignments = append(assignments, assignment)
 	}
 	if len(assignments) == 0 {
 		return false
@@ -172,5 +200,6 @@ func (t *Theme) draw(wp, prev string) bool {
 	}
 	c := t.skwd("apply", "--manifest", "-")
 	c.Stdin = bytes.NewReader(data)
+	c.Stderr = os.Stderr
 	return c.Run() == nil
 }

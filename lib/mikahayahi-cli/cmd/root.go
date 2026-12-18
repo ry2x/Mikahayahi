@@ -48,7 +48,7 @@ func Execute(argv []string) error {
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
-	root.AddCommand(themeCmd(), remoteCmd(), shellCmd(), ipcCmd(), launchCmd(), lockCmd(), suspendCmd(), pkgCmd(), cleanupCmd())
+	root.AddCommand(themeCmd(), wallpaperCmd(), remoteCmd(), shellCmd(), ipcCmd(), launchCmd(), lockCmd(), suspendCmd(), pkgCmd(), cleanupCmd())
 	root.SetArgs(arguments(argv))
 	return root.Execute()
 }

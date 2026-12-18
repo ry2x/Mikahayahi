@@ -1,7 +1,7 @@
 # Maintainer: Ry2X
 
 pkgname=mikahayahi-cli
-pkgver=0.2.2
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Mikahayahi desktop CLI and zsh completion'
 arch=('x86_64')
@@ -17,7 +17,9 @@ optdepends=(
     'hyprlock: fallback session locker'
     'procps-ng: check for an existing hyprlock instance'
     'matugen: theme generation'
-    'skwd-paper-bin: wallpaper transitions'
+    'skwd-paper-bin: wallpaper transitions, video and Wallpaper Engine playback and capture'
+    'libvips: wallpaper thumbnails and preview conversion'
+    'steamcmd: download individual Wallpaper Engine Workshop items'
     'awww: fallback wallpaper support'
     'skwd-deck-bin: Drawing cache generation'
     'skwd-drawing-model: Drawing model'

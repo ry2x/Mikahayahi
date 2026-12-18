@@ -70,7 +70,11 @@ The [restore service](../base/.config/systemd/user/mikahayahi-wallpaper-restore.
 
 Later sessions restore your saved wallpaper. To force a folder and disable folder selection, set `MIKAHAYAHI_WALLPAPER_DIR` before starting Hyprland. It takes precedence over `wallpaper.directory`.
 
-The CLI applies images with `skwd-paper-v2`, with `awww` as an optional fallback. Matugen generates a dark palette using `-m dark --source-color-index 0`. [Theme hooks](../base/.config/mikahayahi/theme-hooks.d/) run afterward, including the ImageMagick hook that creates `launcher_bg.png` with a diagonal cut.
+With the updated Kamimusubi selector and `mikahayahi-cli` 0.3.0 or later, press **Super + Q** and choose **Add** to copy an image or video, link a file or Wallpaper Engine project, or fetch a [Workshop item](Commands.md#workshop-downloads). Adding an item highlights it in the selector. Press **Enter** to apply it. The random wallpaper shortcut still selects images only.
+
+The [wallpaper CLI](Commands.md#wallpapers-and-themes) uses `skwd-paper-v2` for playback, with `awww` as an optional fallback for still images. If a video or project is unavailable at login, Mikahayahi tries to show its saved still frame and keeps the selection for the next session.
+
+Matugen generates a dark palette from the image or saved frame using `-m dark --source-color-index 0`. [Theme hooks](../base/.config/mikahayahi/theme-hooks.d/) run afterward, including the ImageMagick hook that creates `launcher_bg.png` with a diagonal cut.
 
 If you selected Drawing during installation, run `mikahayahi theme bake-drawing` after choosing a wallpaper folder. See [theme commands](Commands.md#wallpapers-and-themes) for cache options.
 

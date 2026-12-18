@@ -28,6 +28,7 @@ func isolated(t *testing.T) string {
 	t.Setenv("HOME", home)
 	t.Setenv("PATH", home)
 	t.Setenv("XDG_RUNTIME_DIR", home)
+	t.Setenv("XDG_DATA_HOME", home+"/.local/share")
 	for _, key := range []string{"MIKAHAYAHI_WALLPAPER_DIR", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "MIKAHAYAHI_THEME_HOOKS_DIR", "MATUGEN_CONFIG", "KAMIMUSUBI_CONFIG"} {
 		t.Setenv(key, "")
 	}

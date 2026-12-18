@@ -17,9 +17,12 @@ import (
 
 	"github.com/ry2x/Mikahayahi/lib/mikahayahi-cli/internal/paths"
 	"github.com/ry2x/Mikahayahi/lib/mikahayahi-cli/internal/process"
+	"github.com/ry2x/Mikahayahi/lib/mikahayahi-cli/internal/wallpaper"
 )
 
-var Extensions = []string{"png", "jpg", "jpeg", "webp", "jxl"}
+var Extensions = wallpaper.Images
+
+func (t *Theme) Directory() string { return t.directory }
 
 type Theme struct {
 	current, background, lock, matugen, hooks, cache, palette, pack string
@@ -117,40 +120,53 @@ func (t *Theme) Status() error {
 	return nil
 }
 
-func (t *Theme) Set(file string) error {
+func (t *Theme) Refresh() error {
 	return t.withLock(func(previous string) error {
-		return t.applyLocked(file, previous, true)
+		if sel := t.selection(previous); sel.Poster != "" {
+			previous = sel.Poster
+		}
+		if previous == "" {
+			return fail("No current wallpaper recorded")
+		}
+		return t.refreshLocked(previous)
 	})
 }
 
-func (t *Theme) Refresh() error {
-	return t.withLock(t.refreshLocked)
-}
-
-func (t *Theme) refreshLocked(previous string) error {
-	if previous == "" {
-		return fail("No current wallpaper recorded")
-	}
-	return t.applyLocked(previous, previous, false)
-}
-
 func (t *Theme) Random() error {
-	scan, err := scanWallpapers(t.directory)
+	return t.randomKind("static", true)
+}
+
+func (t *Theme) RandomKind(kind string) error { return t.randomKind(kind, false) }
+func (t *Theme) randomKind(kind string, legacy bool) error {
+	if !slices.Contains([]string{"static", "video", "we", "all"}, kind) {
+		return fail("Invalid wallpaper kind: %s", kind)
+	}
+	items, err := wallpaper.List(t.directory)
 	if err != nil {
 		return fail("%v", err)
 	}
 	return t.withLock(func(previous string) error {
-		files := slices.DeleteFunc(scan.files, func(file string) bool {
-			path, err := canonical(file)
-			return err != nil || path == previous
-		})
-		if len(files) == 0 {
-			if paths.File(previous) {
-				return t.applyLocked(previous, previous, true)
+		sel := t.selection(previous)
+		items = slices.DeleteFunc(items, func(item wallpaper.Item) bool { return kind != "all" && item.Kind != kind })
+		if len(items) == 0 {
+			if sel.Kind == "static" && kind == "static" && paths.File(sel.Source) {
+				item, err := wallpaper.Resolve(sel.Source)
+				if err != nil {
+					return err
+				}
+				items = append(items, item)
+			} else {
+				return fail("No matching wallpapers found")
 			}
-			return fail("No wallpapers found in %s", t.directory)
 		}
-		return t.applyLocked(files[rand.IntN(len(files))], previous, true)
+		if len(items) > 1 {
+			items = slices.DeleteFunc(items, func(item wallpaper.Item) bool { return item.Source == sel.Source })
+		}
+		item := items[rand.IntN(len(items))]
+		if err := prepare(&item); err != nil {
+			return err
+		}
+		return t.apply(item, sel, legacy)
 	})
 }
 
@@ -197,10 +213,9 @@ func (t *Theme) withLock(run func(previous string) error) error {
 	return run(t.previous())
 }
 
-func (t *Theme) applyLocked(file, prev string, display bool) error {
-	wp, err := canonical(file)
-	if err != nil || !paths.File(wp) {
-		return fail("Wallpaper file not found: %s", file)
+func (t *Theme) paletteFor(wp string) error {
+	if !paths.File(wp) {
+		return fail("Wallpaper image not found: %s", wp)
 	}
 	if !process.Available("matugen") {
 		return fail("Required command not found: matugen")
@@ -211,16 +226,23 @@ func (t *Theme) applyLocked(file, prev string, display bool) error {
 	}
 	c := exec.Command("matugen", append(args, "image", wp, "-m", "dark", "--source-color-index", "0")...)
 	c.Stderr = os.Stderr
-	if err = c.Run(); err != nil {
+	if err := c.Run(); err != nil {
 		return fail("matugen failed for %s", wp)
 	}
-	// A failed first render must not pin an unusable wallpaper for later logins.
-	if err = t.save(wp); err != nil {
+	return nil
+}
+
+func (t *Theme) refreshLocked(wp string) error {
+	if err := t.paletteFor(wp); err != nil {
 		return err
 	}
-	if display {
-		t.display(wp, prev)
+	if err := t.save(wp); err != nil {
+		return err
 	}
+	return t.runHooks(wp)
+}
+
+func (t *Theme) runHooks(wp string) error {
 	entries, _ := os.ReadDir(t.hooks)
 	for _, entry := range entries {
 		path := filepath.Join(t.hooks, entry.Name())
@@ -229,7 +251,7 @@ func (t *Theme) applyLocked(file, prev string, display bool) error {
 		}
 		hook := exec.Command(path)
 		hook.Env = append(os.Environ(), "THEME_MODE=dark", "THEME_WALLPAPER="+wp)
-		if err = process.Run(hook); err != nil {
+		if err := process.Run(hook); err != nil {
 			fmt.Fprintln(os.Stderr, "mikahayahi-theme: hook failed:", path)
 		}
 	}

@@ -11,7 +11,7 @@ import (
 func themeCmd() *cobra.Command {
 	c := &cobra.Command{Args: cobra.NoArgs, Use: "theme", Short: "Manage the dark theme and wallpaper"}
 	c.RunE = func(cmd *cobra.Command, _ []string) error { return cmd.Help() }
-	set := command("set FILE", "Apply a wallpaper and regenerate the theme", cobra.ExactArgs(1), func(args []string) error { return theme.New().Set(args[0]) })
+	set := command("set PATH|workshop:ID", "Apply a wallpaper and regenerate the theme", cobra.ExactArgs(1), func(args []string) error { return theme.New().Set(args[0]) })
 	set.ValidArgsFunction = func(_ *cobra.Command, args []string, _ string) ([]string, cobra.ShellCompDirective) {
 		if len(args) > 0 {
 			return nil, cobra.ShellCompDirectiveNoFileComp

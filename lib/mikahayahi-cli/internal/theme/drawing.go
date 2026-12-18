@@ -13,11 +13,13 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/ry2x/Mikahayahi/lib/mikahayahi-cli/internal/paths"
 	"github.com/ry2x/Mikahayahi/lib/mikahayahi-cli/internal/process"
+	"github.com/ry2x/Mikahayahi/lib/mikahayahi-cli/internal/wallpaper"
 )
 
 func checksum(path string) (string, error) {
@@ -115,34 +117,94 @@ func (t *Theme) Bake(dir string, force, prune bool) error {
 	if !t.canDraw() {
 		return fail("Drawing requires skwd-wall-draw and model pack %s", t.pack)
 	}
+	includeWorkshop := dir == ""
 	if dir == "" {
 		dir = t.directory
 	}
-	scan, err := scanWallpapers(paths.ExpandHome(dir))
-	if err != nil {
+	scan, err := wallpaper.ScanDirectory(paths.ExpandHome(dir), false)
+	if err != nil && (!includeWorkshop || !os.IsNotExist(err)) {
 		return fail("%v", err)
 	}
-	if prune && scan.incomplete {
+	type bakeEntry struct {
+		label string
+		item  wallpaper.Item
+	}
+	var targets []bakeEntry
+	seenID := map[string]bool{}
+	incomplete := scan.Incomplete
+	for _, path := range scan.Files {
+		item, err := wallpaper.Resolve(path)
+		if err != nil {
+			incomplete = true
+			fmt.Fprintln(os.Stderr, "mikahayahi: skipping wallpaper:", err)
+			continue
+		}
+		if seenID[item.ID] {
+			continue
+		}
+		seenID[item.ID] = true
+		rel, err := filepath.Rel(scan.Root, path)
+		if err != nil || rel == "" {
+			rel = item.Title
+		}
+		targets = append(targets, bakeEntry{label: rel, item: item})
+	}
+	if includeWorkshop {
+		entries, err := os.ReadDir(wallpaper.WorkshopDir())
+		if err != nil && !os.IsNotExist(err) {
+			incomplete = true
+			fmt.Fprintln(os.Stderr, "mikahayahi: skipping Workshop directory:", err)
+		}
+		for _, entry := range entries {
+			name := entry.Name()
+			if !entry.IsDir() || strings.HasPrefix(name, "workshop:") {
+				continue
+			}
+			id, err := wallpaper.ParseWorkshopRef(name)
+			if err != nil || id != name {
+				continue
+			}
+			item, err := wallpaper.Resolve("workshop:" + id)
+			if err != nil {
+				incomplete = true
+				fmt.Fprintln(os.Stderr, "mikahayahi: skipping Workshop wallpaper:", err)
+				continue
+			}
+			if seenID[item.ID] {
+				continue
+			}
+			seenID[item.ID] = true
+			targets = append(targets, bakeEntry{label: item.ID, item: item})
+		}
+	}
+	if prune && incomplete {
 		fmt.Fprintln(os.Stderr, "mikahayahi: skipping --prune because the wallpaper scan was incomplete")
 		prune = false
 	}
-	files := scan.files
-	if len(files) == 0 {
+	if len(targets) == 0 {
 		fmt.Println("No wallpapers found in", dir)
 		return nil
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	fmt.Printf("Baking Drawing cache for %d wallpaper(s) in %s\nCache dir: %s\n", len(files), dir, t.cache)
+	fmt.Printf("Baking Drawing cache for %d wallpaper(s) in %s\nCache dir: %s\n", len(targets), dir, t.cache)
+	var worker wallpaper.Worker
+	defer worker.Close()
 	seen := map[string]bool{}
 	generated, cached, failed := 0, 0, 0
-	for i, path := range files {
+	for i, target := range targets {
 		if ctx.Err() != nil {
 			return process.Status(130)
 		}
 		start := time.Now()
-		rel, _ := filepath.Rel(scan.root, path)
-		wp, err := canonical(path)
+		item := target.item
+		wp := item.Source
+		var err error
+		if item.Kind != "static" {
+			if err = worker.Ensure(&item, true); err == nil {
+				wp = *item.Poster
+			}
+		}
 		var sha string
 		var hit bool
 		if err == nil {
@@ -155,16 +217,16 @@ func (t *Theme) Bake(dir string, force, prune bool) error {
 		if ctx.Err() != nil {
 			return process.Status(130)
 		}
-		prefix := fmt.Sprintf("[%*d/%d]", len(fmt.Sprint(len(files))), i+1, len(files))
+		prefix := fmt.Sprintf("[%*d/%d]", len(fmt.Sprint(len(targets))), i+1, len(targets))
 		switch {
 		case err != nil:
-			fmt.Fprintf(os.Stderr, "%s failed    %s (%v)\n", prefix, rel, err)
+			fmt.Fprintf(os.Stderr, "%s failed    %s (%v)\n", prefix, target.label, err)
 			failed++
 		case hit:
-			fmt.Printf("%s cached    %s\n", prefix, rel)
+			fmt.Printf("%s cached    %s\n", prefix, target.label)
 			cached++
 		default:
-			fmt.Printf("%s generated %s (%.1fs)\n", prefix, rel, time.Since(start).Seconds())
+			fmt.Printf("%s generated %s (%.1fs)\n", prefix, target.label, time.Since(start).Seconds())
 			generated++
 		}
 	}
