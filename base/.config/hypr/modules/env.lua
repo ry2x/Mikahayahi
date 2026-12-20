@@ -47,7 +47,7 @@ local envs = {
     { "ELECTRON_OZONE_PLATFORM_HINT",        "auto" },
 
     -- JAVA
-    { "JAVA_AWT_WM_NONREPARENTING",          "1" },
+    { "_JAVA_AWT_WM_NONREPARENTING",         "1" },
 
     -- Fcitx5
     { "INPUT_METHOD",                        "fcitx" },
