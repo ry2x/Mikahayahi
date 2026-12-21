@@ -5,10 +5,27 @@
   --toolbar-field-color: {{colors.on_background.default.hex}} !important;
   --tab-selected-textcolor: {{colors.primary.default.hex}} !important;
   --toolbar-color: {{colors.on_background.default.hex}} !important;
-  --arrowpanel-color: {{colors.on_surface.default.hex}} !important;
+  --arrowpanel-color: {{colors.on_background.default.hex}} !important;
   --arrowpanel-background: {{colors.surface_container.default.hex}} !important;
   --sidebar-text-color: {{colors.on_background.default.hex}} !important;
-/*  --zen-main-browser-background: {{colors.background.default.hex}} !important; */
+  --zen-main-browser-background: {{colors.background.default.hex}} !important;
+  --zen-main-browser-background-toolbar: {{colors.background.default.hex}} !important;
+}
+
+/* Zen popups use --arrowpanel-background, but text comes from --panel-text-color (MenuText). */
+menupopup,
+panel {
+  --panel-text-color: {{colors.on_background.default.hex}} !important;
+}
+
+#zen-browser-background {
+  --zen-main-browser-background: {{colors.background.default.hex}} !important;
+  --zen-background-opacity: 1 !important;
+}
+
+#zen-toolbar-background {
+  --zen-main-browser-background-toolbar: {{colors.background.default.hex}} !important;
+  --zen-background-opacity: 1 !important;
 }
 
 .sidebar-placesTree {
@@ -91,4 +108,22 @@ toolbar .toolbarbutton-1 {
 
 #zen-appcontent-navbar-container {
   background-color: {{colors.background.default.hex}} !important;
+}
+
+#PanelUI-menu-button .toolbarbutton-icon,
+#downloads-button .toolbarbutton-icon,
+#unified-extensions-button .toolbarbutton-icon {
+  fill: {{colors.primary.default.hex}} !important;
+  color: {{colors.primary.default.hex}} !important;
+}
+
+#PanelUI-menu-button .toolbarbutton-badge-stack,
+#downloads-button .toolbarbutton-badge-stack,
+#unified-extensions-button .toolbarbutton-badge-stack {
+  fill: {{colors.primary.default.hex}} !important;
+  color: {{colors.primary.default.hex}} !important;
+}
+
+toolbar .toolbarbutton-1 > .toolbarbutton-icon {
+  fill: {{colors.primary.default.hex}} !important;
 }
