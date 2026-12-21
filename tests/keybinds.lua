@@ -40,7 +40,12 @@ local unrelated = { class = "other", title = "", workspace = ws }
 for group in pairs(bindings) do
     for key, app in pairs({ D = "discord", A = "sonora" }) do
         windows = { unrelated }
-        assert(press(group, key) == "mikahayahi launch " .. app .. " " .. app)
+        local command = press(group, key)
+        if app == "discord" then
+            assert(command == [["${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/show-discord.sh"]])
+        else
+            assert(command == "mikahayahi launch sonora sonora")
+        end
         local target = { class = app, title = "Playing", workspace = ws }
         windows = { unrelated, target }
         assert(press(group, key) == target)

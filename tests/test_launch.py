@@ -70,3 +70,28 @@ class KeybindLaunchTest(unittest.TestCase):
         self.stub("kamimusubi", "exit 1")
         self.assertEqual(self.launch("kitty", "example", "offline"), 0)
         self.assertEqual((self.base / "args").read_text(), "offline\n")
+
+    def test_discord_tray_activation_and_fallback(self):
+        script = Path(__file__).resolve().parents[1] / "base/.config/hypr/scripts/show-discord.sh"
+        self.stub("mikahayahi", 'echo "mikahayahi $*"')
+        self.stub("busctl", """
+            case "$*" in
+                *" list") echo "org.kde.StatusNotifierItem-12-1 12 sonora"
+                          echo "$TRAY" ;;
+                *" call "*) echo "$*"; exit "$STATUS" ;;
+                *) exit 1 ;;
+            esac
+        """)
+        tray = "org.kde.StatusNotifierItem-42-2 42 discord-phoenix"
+        activate = ("--user --timeout=1s call org.kde.StatusNotifierItem-42-2 "
+                    "/StatusNotifierItem org.kde.StatusNotifierItem Activate ii 0 0")
+        launch = "mikahayahi launch discord discord"
+        for item, status, expected in [
+            (tray, "0", [activate]),
+            ("", "0", [launch]),
+            (tray, "1", [activate, launch]),
+        ]:
+            with self.subTest(item=item, status=status):
+                result = subprocess.run([script], env=dict(self.env, TRAY=item, STATUS=status),
+                                        capture_output=True, text=True, check=True, timeout=3)
+                self.assertEqual(result.stdout.splitlines(), expected)

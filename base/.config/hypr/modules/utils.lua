@@ -25,9 +25,12 @@ F.toggleWindowTray = function(win_class, title, cmd)
     hl.dispatch(hl.dsp.exec_cmd(cmd))
 end
 
--- Discord and Sonora use the same name for their class, desktop ID and executable.
 F.toggleTrayApp = function(app)
-    F.toggleWindowTray(app, nil, "mikahayahi launch " .. app .. " " .. app)
+    local cmd = "mikahayahi launch " .. app .. " " .. app
+    if app == "discord" then
+        cmd = [["${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/show-discord.sh"]]
+    end
+    F.toggleWindowTray(app, nil, cmd)
 end
 
 F.sendNotification = function(image, title, message)
