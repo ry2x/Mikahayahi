@@ -46,8 +46,7 @@ class InstallTest(unittest.TestCase):
         script.write_text((ROOT / "install.sh").read_text()
                           .replace("/sys/class/bluetooth", '"$TMPDIR/bluetooth"')
                           .replace("/proc/cpuinfo", '"$TMPDIR/cpuinfo"')
-                          .replace("preserve_autologin /etc/systemd/system/getty@tty1.service.d/autologin.conf",
-                                   'preserve_autologin "$TMPDIR/previous.conf"')
+                          .replace('"/$dropin"', '"$TMPDIR/previous.conf"')
                           .replace("/sys/bus/pci/devices", '"$TMPDIR/pci"'))
         script.chmod(0o755)
         virt = self.bin / "systemd-detect-virt"
@@ -56,6 +55,8 @@ class InstallTest(unittest.TestCase):
         shutil.copy2(ROOT / ".stowrc", self.repo)
         for name in ("mikahayahi-cli", "mikahayahi-remote-desktop", "mikahayahi-system"):
             self.package(self.repo, name)
+        helper = "packaging/mikahayahi-system/autologin.sh"
+        shutil.copy2(ROOT / helper, self.repo / helper)
         for name in ("bash", "realpath", "readlink", "dirname", "mkdir", "mktemp", "rm",
                      "cp", "install", "grep", "sha256sum", "sed", "cmp"):
             (self.bin / name).symlink_to("/usr/bin/" + name)

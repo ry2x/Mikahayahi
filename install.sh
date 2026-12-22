@@ -183,21 +183,6 @@ check_desktop() {
     fi
 }
 
-preserve_autologin() {
-    # Omitting a previously packaged drop-in would remove it on upgrade.
-    local path=$1 user
-    [[ -f $path ]] || return 0
-    [[ $(pacman -Qqo "$path") == mikahayahi-system ]] || return 0
-    user=$(sed -nE 's/^ExecStart=.* --autologin ([a-z_][a-z0-9_-]*) .*/\1/p' "$path")
-    if [[ $user =~ ^[a-z_][a-z0-9_-]*$ && $user != root ]] &&
-        sed "s/@USER@/$user/g" "$repo/system/etc/systemd/system/getty@tty1.service.d/autologin.conf" | cmp -s - "$path"; then
-        autologin_user=$user
-        printf '==> Keeping the existing TTY1 autologin for %s.\n' "$user"
-    else
-        die "Cannot safely reproduce the customized autologin drop-in: $path"
-    fi
-}
-
 # Read the bundled template destinations even on a minimal Arch installation
 # where Python and Matugen are not installed yet.
 check_theme_outputs() {
@@ -360,7 +345,12 @@ autologin_user=
 check_stow_later=false
 if "$packages_only"; then
     printf '==> Skipping desktop setup and TTY1 autologin activation.\n'
-    preserve_autologin /etc/systemd/system/getty@tty1.service.d/autologin.conf
+    source "$repo/packaging/mikahayahi-system/autologin.sh"
+    dropin=etc/systemd/system/getty@tty1.service.d/autologin.conf
+    autologin_user=$(managed_autologin_user "/$dropin" "$repo/system/$dropin")
+    if [[ -n $autologin_user ]]; then
+        printf '==> Keeping the existing TTY1 autologin for %s.\n' "$autologin_user"
+    fi
 else
     check_desktop
     backup_root=${XDG_STATE_HOME:-$HOME/.local/state}/mikahayahi/backups

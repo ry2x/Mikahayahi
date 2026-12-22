@@ -18,7 +18,9 @@ After pulling CLI changes, use `mikahayahi pkg install cli`. The CLI also suppor
 > [!IMPORTANT]
 > `all` excludes the CLI and Kamimusubi. Use the full installer to refresh the packaged Kamimusubi from its upstream repository. To test local shell changes, use [development mode](Commands.md#shell-and-session).
 >
-> The [system package](../packaging/mikahayahi-system/PKGBUILD) includes the TTY1 autologin file only when built with `MIKAHAYAHI_AUTOLOGIN_USER`. A direct `pkg install system` or `pkg install all` can remove that file. Use [the installer](Installation.md#tty1-autologin) to manage autologin.
+> `mikahayahi pkg install system` and `mikahayahi pkg install all` preserve an existing TTY1 autologin file owned by `mikahayahi-system` if it matches the template. A customized managed file stops the update. Use [the installer](Installation.md#tty1-autologin) to enable autologin on a new machine.
+>
+> The resulting package contains the login account name. Keep it on this machine. A build-only package omits autologin unless you set `MIKAHAYAHI_AUTOLOGIN_USER`. Installing that generic package with `pacman -U` can remove your existing autologin file.
 
 | Action | Example | Effect |
 | --- | --- | --- |

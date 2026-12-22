@@ -2,7 +2,7 @@
 
 pkgname=mikahayahi-system
 pkgver=0.2.0
-pkgrel=3
+pkgrel=4
 pkgdesc='System maintenance timers and optional TTY1 autologin for Mikahayahi'
 arch=('any')
 license=('GPL-3.0-or-later')
@@ -17,13 +17,19 @@ optdepends=(
     'rate-mirrors: CachyOS mirrorlist update timer'
     'paru: AUR cache pruning in system-maintenance'
 )
+_sys_dir="$startdir/../../system"
+_dropin=etc/systemd/system/getty@tty1.service.d/autologin.conf
 _autologin_user=${MIKAHAYAHI_AUTOLOGIN_USER:-}
+# makepkg -i (including mikahayahi pkg install) updates this host. Keep
+# build-only packages generic and respect the installer's explicit empty value.
+if [[ ${INSTALL:-0} == 1 && ! -v MIKAHAYAHI_AUTOLOGIN_USER ]]; then
+    source "$startdir/autologin.sh" || return 1
+    _autologin_user=$(managed_autologin_user "/$_dropin" "$_sys_dir/$_dropin") || return 1
+fi
 if [[ -n $_autologin_user ]]; then
-    backup=('etc/systemd/system/getty@tty1.service.d/autologin.conf')
+    backup=("$_dropin")
 fi
 install=mikahayahi-system.install
-
-_sys_dir="$startdir/../../system"
 
 package() {
     # Executables
@@ -43,9 +49,9 @@ package() {
         return 1
     fi
 
-    install -d -m 755 "$pkgdir/etc/systemd/system/getty@tty1.service.d"
+    install -d -m 755 "$pkgdir/${_dropin%/*}"
     sed "s|@USER@|${_autologin_user}|g" \
-        "$_sys_dir/etc/systemd/system/getty@tty1.service.d/autologin.conf" \
-        > "$pkgdir/etc/systemd/system/getty@tty1.service.d/autologin.conf"
-    chmod 644 "$pkgdir/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+        "$_sys_dir/$_dropin" \
+        > "$pkgdir/$_dropin"
+    chmod 644 "$pkgdir/$_dropin"
 }
