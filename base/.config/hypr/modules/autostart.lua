@@ -18,7 +18,6 @@ hl.on("hyprland.start",
             "GLFW_IM_MODULE",
             "QT_QPA_PLATFORM",
             "QT_QPA_PLATFORMTHEME",
-            "QT_STYLE_OVERRIDE",
             "KAMIMUSUBI_CONFIG",
             "MIKAHAYAHI_WALLPAPER_DIR",
         }, " ")
