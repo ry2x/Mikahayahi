@@ -18,6 +18,7 @@ base/.config/hyprbind/hyprbind-theme.css
 base/.config/gtk-3.0/gtk.css
 base/.config/gtk-4.0/gtk.css
 base/.config/cava/config
+base/.config/mikahayahi/zen.css
 
 # Rust & PKGBUILD build outputs
 lib/mikahayahi-remote-desktop/target/
