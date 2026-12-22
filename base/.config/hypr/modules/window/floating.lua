@@ -137,3 +137,15 @@ hl.window_rule({
     no_initial_focus = true,
     no_focus = true
 })
+
+-- show me the key
+hl.window_rule({
+    match = { class = "^(one.alynx.showmethekey)$" },
+    match = { title = "^(Floating Window - Show Me The Key)$" },
+    float = true,
+    size = { "monitor_w * 0.5", "monitor_h * 0.1" },
+    move = { "monitor_w * 0.2", TOP_GAP },
+    pin = true,
+    focus_on_activate = false,
+    no_focus = true
+})
