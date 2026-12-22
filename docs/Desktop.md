@@ -8,8 +8,7 @@ The default layout assumes two specific displays and an RDNA4 setup. Review thes
 
 | Setting | File | What to check |
 | --- | --- | --- |
-| Display names | [constants.lua](../base/.config/hypr/modules/constants.lua) | `primaryMonitor` is `DP-1`, `secondaryMonitor` is `HDMI-A-1` |
-| Display layout | [monitors.lua](../base/.config/hypr/modules/monitors.lua) | Resolution, refresh rate, position and scale. Reserve `RMT-1` for Sunshine. |
+| Displays | [monitors.lua](../base/.config/hypr/modules/monitors.lua) | Output names (`DP-1`, `HDMI-A-1`, `RMT-1` for Sunshine), resolution, refresh rate, position and scale |
 | GPU and cursor | [env.lua](../base/.config/hypr/modules/env.lua) | RDNA4 overrides (`AQ_MGPU_NO_EXPLICIT`, `HIP_VISIBLE_DEVICES`, `HSA_OVERRIDE_GFX_VERSION`) and the `M200` cursor |
 | Keyboard | [devices.lua](../base/.config/hypr/modules/devices.lua) | Per-device US and Japanese layout overrides |
 
@@ -21,7 +20,7 @@ After unlocking, press **Super + Return** to open Kitty. Check the shell and wal
 
 ## Shortcuts
 
-Mikahayahi defines these Hyprland shortcuts in [applications.lua](../base/.config/hypr/modules/keybinds/applications.lua) and [power.lua](../base/.config/hypr/modules/keybinds/power.lua). The default modifier is Super, set by `M.mod` in [constants.lua](../base/.config/hypr/modules/constants.lua).
+Mikahayahi defines these Hyprland shortcuts in [applications.lua](../base/.config/hypr/modules/keybinds/applications.lua) and [power.lua](../base/.config/hypr/modules/keybinds/power.lua). The default modifier is Super, set by `mod` in [config.lua](../base/.config/hypr/modules/keybinds/config.lua).
 
 ### Kamimusubi
 

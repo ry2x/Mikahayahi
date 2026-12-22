@@ -25,6 +25,7 @@ class BootGuardTest(unittest.TestCase):
         self.stub("vlock", 'echo "$@" >> "$HOME/auth"; exit "${AUTH_STATUS:-0}"')
         self.env = {
             "HOME": str(self.home),
+            "XDG_CONFIG_HOME": str(REPO / "base/.config"),
             "XDG_STATE_HOME": str(self.state),
             "PATH": str(self.bin),
         }
@@ -48,7 +49,6 @@ class BootGuardTest(unittest.TestCase):
     def load_autostart_commands(self):
         lua_code = (
             f"package.path = '{AUTOSTART.parents[1]}/?.lua;' .. package.path; "
-            "package.loaded['plugins.split-monitor-workspaces'] = {}; "
             "local cmds = {}; "
             "hl = { "
             "  on = function(ev, fn) if ev == 'hyprland.start' then fn() end end, "
@@ -148,12 +148,21 @@ class BootGuardTest(unittest.TestCase):
 
     def test_autostart_clears_watchdog_when_alive(self):
         cmds = self.load_autostart_commands()
-        watchdog_cmd = next(c for c in cmds if "hypr-starting" in c)
+        watchdog_cmd = next(c for c in cmds if "clear-boot-watchdog.sh" in c)
 
-        self.stub("sleep", 'echo "$1" > "$HOME/slept"')
+        self.stub("sleep", 'echo "$1" > "$HOME/slept"; exit "${SLEEP_STATUS:-0}"')
         self.stub("hyprctl", 'exit "${HYPRCTL_STATUS:-0}"')
         self.flag.parent.mkdir(parents=True)
         self.flag.write_text("ts\n")
+
+        # Failing sleep keeps flag and returns non-zero
+        proc = subprocess.run(
+            ["/usr/bin/sh", "-c", watchdog_cmd],
+            env=self.env | {"HYPRLAND_INSTANCE_SIGNATURE": "sig", "SLEEP_STATUS": "1"},
+            timeout=3,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertTrue(self.flag.exists())
 
         # Missing signature keeps flag
         subprocess.run(["/usr/bin/sh", "-c", watchdog_cmd], env=self.env, timeout=3)
@@ -176,6 +185,60 @@ class BootGuardTest(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0)
         self.assertFalse(self.flag.exists())
+
+    def test_autostart_starts_session_services_in_order(self):
+        cmd = next(c for c in self.load_autostart_commands() if "start-session.sh" in c)
+        self.stub(
+            "systemctl",
+            'echo "systemctl $*" >> "$HOME/session-calls"; '
+            '[ "$2" = "start" ] && [ "$3" = "gcr-ssh-agent.socket" ] && exit 1; exit 0',
+        )
+        self.stub("dbus-update-activation-environment", 'echo "dbus $1 $2" >> "$HOME/session-calls"')
+        self.stub("mikahayahi", 'echo "mikahayahi $*" >> "$HOME/session-calls"')
+
+        proc = subprocess.run(["/usr/bin/sh", "-c", cmd], env=self.env, timeout=3)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(
+            (self.home / "session-calls").read_text().splitlines(),
+            [
+                "systemctl --user start gcr-ssh-agent.socket",
+                "dbus --systemd WAYLAND_DISPLAY",
+                "systemctl --user start hyprland-session.target",
+                "mikahayahi remote start",
+            ],
+        )
+
+    def test_autostart_session_stops_on_dbus_or_target_failure(self):
+        cmd = next(c for c in self.load_autostart_commands() if "start-session.sh" in c)
+        self.stub(
+            "systemctl",
+            'echo "systemctl $*" >> "$HOME/session-calls"; '
+            '[ "$3" = "hyprland-session.target" ] && exit "${TARGET_STATUS:-0}"; exit 0',
+        )
+        self.stub(
+            "dbus-update-activation-environment",
+            'echo "dbus" >> "$HOME/session-calls"; exit "${DBUS_STATUS:-0}"',
+        )
+        self.stub("mikahayahi", 'echo "mikahayahi $*" >> "$HOME/session-calls"')
+
+        for overrides in ({"DBUS_STATUS": "1"}, {"TARGET_STATUS": "1"}):
+            calls = self.home / "session-calls"
+            if calls.exists():
+                calls.unlink()
+            proc = subprocess.run(["/usr/bin/sh", "-c", cmd], env=self.env | overrides, timeout=3)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertNotIn("mikahayahi remote start", calls.read_text().splitlines())
+
+    def test_autostart_scripts_fallback_to_home_config_with_spaces(self):
+        lock = self.load_autostart_commands()[0]
+        spaced_home = self.home / "user home"
+        (spaced_home / ".config").mkdir(parents=True)
+        (spaced_home / ".config/hypr").symlink_to(REPO / "base/.config/hypr")
+        self.stub("hyprlock", 'echo hyprlock >> "$HOME/locks"')
+        env = {k: v for k, v in self.env.items() if k != "XDG_CONFIG_HOME"} | {"HOME": str(spaced_home)}
+        proc = subprocess.run(["/usr/bin/sh", "-c", lock], env=env, timeout=3)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual((spaced_home / "locks").read_text().splitlines(), ["hyprlock"])
 
 
 if __name__ == "__main__":

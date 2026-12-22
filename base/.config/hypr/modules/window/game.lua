@@ -1,6 +1,6 @@
 -- Window rules for games and game-related applications
 
-local P = require("modules.constants")
+local monitors = require("modules.monitors")
 
 ---------------------------------------------------------------------
 -- 1. Tag assignment (register BEFORE rules that consume these tags)
@@ -102,7 +102,7 @@ hl.window_rule({
 hl.workspace_rule({
     workspace = "name:game",
     layout = "master",
-    monitor = P.primaryMonitor,
+    monitor = monitors.primary,
     no_border = true,
     no_shadow = true,
     no_rounding = true,

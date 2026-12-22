@@ -1,8 +1,8 @@
 -- Keybinds for workspace management
-local P = require("modules.constants")
+local cfg = require("modules.keybinds.config")
 local workspace = require("modules.workspace")
-local mod = P.mod
-local smw = P.smw
+local smw = require("plugins.split-monitor-workspaces")
+local mod = cfg.mod
 
 for i = 1, 5 do
     local key = tostring(i)

@@ -1,7 +1,7 @@
 -- Keybinds for function keys, media control, and brightness
-local P = require("modules.constants")
-local F = require("modules.utils")
-local mod = P.mod
+local cfg = require("modules.keybinds.config")
+local notify = require("lib.notify")
+local mod = cfg.mod
 
 local fn_binds = {
     -- Volume, mic, brightness
@@ -29,7 +29,7 @@ end
 hl.bind(mod .. " + F1",
     function()
         hl.dispatch(hl.dsp.submap("fnlayer"))
-        F.sendNotification(P.icon .. "/fn_key_filled.png", "ON: Function Layer", "")
+        notify("fn_on.png", "Function Layer ON", "ESC to exit")
     end,
     { description = "Function Layer" }
 )
@@ -58,7 +58,7 @@ hl.define_submap("fnlayer",
         hl.bind("escape",
             function()
                 hl.dispatch(hl.dsp.submap("reset"))
-                F.sendNotification(P.icon .. "/fn_key_outline.png", "OFF: Function Layer", "")
+                notify("fn_off.png", "Function Layer OFF", "")
             end,
             { description = "Back to Default Layer" }
         )

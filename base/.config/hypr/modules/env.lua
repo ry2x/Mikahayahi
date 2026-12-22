@@ -2,19 +2,7 @@
 -- ┣ ┃┃┃┃  ┃┃┣┫┣┫┃┣┫┣┫┃ ┣ ┗┓
 -- ┗┛┛┗┗┛  ┗┛┛┗┛┗┻┛┗┻┛┗┛┗┛┗┛
 
-local home = os.getenv("HOME") or ""
-local path = os.getenv("PATH") or "/usr/local/bin:/usr/bin"
-local local_bin = home .. "/.local/bin"
-local session_runtime_home = os.getenv("XDG_RUNTIME_DIR")
-
-if not string.find(":" .. path .. ":", ":" .. local_bin .. ":", 1, true) then
-    path = local_bin .. ":" .. path
-end
-
 local envs = {
-    -- executable search path for Hyprland children
-    { "PATH",                                path },
-
     -- cursor
     { "HYPRCURSOR_THEME",                    "M200" },
     { "HYPRCURSOR_SIZE",                     "24" },
@@ -55,18 +43,41 @@ local envs = {
     { "SDL_IM_MODULE",                       "fcitx" },
     { "GLFW_IM_MODULE",                      "fcitx" },
 
-    -- Fix AQUA under RDNA4
+    -- Fix Aquamarine under RDNA4
     { "AQ_MGPU_NO_EXPLICIT",                 "1" },
 
-    -- ROCm/Ollama on RDNA4
+    -- ROCm / Ollama on RDNA4
     { "HIP_VISIBLE_DEVICES",                 "0" },
     { "HSA_OVERRIDE_GFX_VERSION",            "12.0.0" },
 }
 
-if session_runtime_home and session_runtime_home ~= "" then
-    table.insert(envs, { "SSH_AUTH_SOCK", session_runtime_home .. "/gcr/ssh" })
-end
-
 for _, env in ipairs(envs) do
     hl.env(table.unpack(env))
+end
+
+-- Runtime-derived environment variables
+local function nonEmptyEnv(name)
+    local value = os.getenv(name)
+    return (value and value ~= "") and value or nil
+end
+
+local path = nonEmptyEnv("PATH") or "/usr/local/bin:/usr/bin"
+local function prependPath(dir)
+    if not dir or dir == "" then
+        return
+    end
+    if not string.find(":" .. path .. ":", ":" .. dir .. ":", 1, true) then
+        path = dir .. ":" .. path
+    end
+end
+
+local home = nonEmptyEnv("HOME")
+if home then
+    prependPath(home .. "/.local/bin")
+end
+hl.env("PATH", path)
+
+local runtime_dir = nonEmptyEnv("XDG_RUNTIME_DIR")
+if runtime_dir then
+    hl.env("SSH_AUTH_SOCK", runtime_dir .. "/gcr/ssh")
 end

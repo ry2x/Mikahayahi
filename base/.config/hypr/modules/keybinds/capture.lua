@@ -1,6 +1,6 @@
 -- Keybinds for screen capture and recording
-local P = require("modules.constants")
-local mod = P.mod
+local cfg = require("modules.keybinds.config")
+local mod = cfg.mod
 
 local captures = {
     -- screenshot

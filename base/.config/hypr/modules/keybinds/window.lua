@@ -1,7 +1,15 @@
 -- Keybinds for window management
-local P = require("modules.constants")
-local F = require("modules.utils")
-local mod = P.mod
+local cfg = require("modules.keybinds.config")
+local mod = cfg.mod
+
+local function killActiveProcess()
+    local active = hl.get_active_window()
+    if not active or not active.pid or active.pid <= 0 then
+        return
+    end
+
+    hl.dispatch(hl.dsp.exec_cmd("kill " .. active.pid))
+end
 
 -- drag & resize window
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window" })
@@ -32,7 +40,7 @@ hl.bind(mod .. " + MOD3 + Right", hl.dsp.window.swap({ direction = "r" }), { des
 -- cycle & close windows
 hl.bind(mod .. " + TAB", hl.dsp.window.cycle_next(), { description = "Cycle windows" })
 hl.bind(mod .. " + C", hl.dsp.window.close(), { description = "Kill window" })
-hl.bind(mod .. " + SHIFT + C", F.killActiveProcess, { description = "Kill active window process" })
+hl.bind(mod .. " + SHIFT + C", killActiveProcess, { description = "Kill active window process" })
 
 -- toggle fullscreen & floating
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Toggle fullscreen" })

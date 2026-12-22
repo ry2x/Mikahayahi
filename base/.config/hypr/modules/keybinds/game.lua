@@ -1,11 +1,13 @@
 -- Keybinds for Game Mode submap and game workspace
-local P = require("modules.constants")
-local F = require("modules.utils")
-local mod = P.mod
-local smw = P.smw
+local cfg = require("modules.keybinds.config")
+local monitors = require("modules.monitors")
+local smw = require("plugins.split-monitor-workspaces")
+local notify = require("lib.notify")
+local tray = require("lib.tray")
+local mod = cfg.mod
 
 local ws_nm = "game"
-local dp_nm = P.primaryMonitor
+local dp_nm = monitors.primary
 
 -- move focused window to game workspace
 hl.bind(mod .. " + SHIFT + G", smw.move_to_workspace_silent("name:" .. ws_nm),
@@ -42,7 +44,7 @@ local function startGaming()
     hl.dispatch(smw.workspace("name:" .. ws_nm))
     hl.dispatch(hl.dsp.submap("gaming"))
     hl.dispatch(hl.dsp.exec_cmd("mikahayahi ipc wallpaper pause"))
-    F.sendNotification(P.icon .. "/gamemode.png", "Game Mode ON", "All keybinds are disabled \nWIN + F12 to EXIT")
+    notify("gamemode_on.png", "Game Mode ON", "All keybinds are disabled \nWIN + F12 to EXIT")
 end
 
 local function exitGaming()
@@ -53,7 +55,7 @@ local function exitGaming()
     end
     hl.dispatch(hl.dsp.cursor.move({ x = last_cursor_x, y = last_cursor_y }))
     hl.dispatch(hl.dsp.exec_cmd("mikahayahi ipc wallpaper resume"))
-    F.sendNotification(P.icon .. "/gamemode.png", "Game Mode OFF", "")
+    notify("gamemode_off.png", "Game Mode OFF", "")
 end
 
 local directions = {
@@ -69,7 +71,7 @@ hl.define_submap("gaming",
         for i = 1, 5 do
             hl.bind(mod .. " + " .. tostring(i),
                 function()
-                    F.sendNotification(P.icon .. "/gamemode.png", "Running Game Mode",
+                    notify("gamemode_on.png", "Running Game Mode",
                         "All keybinds are disabled \nWIN + F12 to EXIT")
                 end,
                 { description = "Game Mode: Keybinds Disabled" }
@@ -90,8 +92,8 @@ hl.define_submap("gaming",
         hl.bind("Print", hl.dsp.exec_cmd("hyprcrop all"), { description = "Capture area" })
 
         -- Discord and music overlay toggles
-        hl.bind(mod .. " + D", function() F.toggleTrayApp("discord") end, { description = "Toggle Discord" })
-        hl.bind(mod .. " + A", function() F.toggleTrayApp(P.player) end, { description = "Toggle Sonora" })
+        hl.bind(mod .. " + D", function() tray.toggleApp("discord") end, { description = "Toggle Discord" })
+        hl.bind(mod .. " + A", function() tray.toggleApp(cfg.player) end, { description = "Toggle Sonora" })
 
         -- Kept on SHIFT+F to avoid accidental presses and fix Proton window sizing outside Gamescope
         hl.bind(mod .. " + SHIFT + F", hl.dsp.window.fullscreen({ action = "toggle" }),
@@ -100,7 +102,7 @@ hl.define_submap("gaming",
         -- Require CTRL+C to close windows in Game Mode
         hl.bind(mod .. " + C",
             function()
-                F.sendNotification(P.icon .. "/gamemode.png", "Running Game Mode",
+                notify("gamemode_on.png", "Running Game Mode",
                     "WIN + C is disabled \nWIN + CTRL + C to KILL")
             end,
             { description = "Game Mode: Keybinds Disabled" }
