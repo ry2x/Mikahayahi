@@ -21,6 +21,7 @@ Run `./install.sh` for full desktop setup or `./install.sh --packages-only` to i
 | Install system maintenance timers | Yes, activation is manual | Yes, activation is manual |
 | Link dotfiles and initialize Kamimusubi and Matugen | Yes | Skip |
 | Configure desktop services, NetworkManager and BlueZ | Yes, subject to checks below | Skip |
+| Set up [UFW](#firewall) | Install, start and enable at boot | Install package only |
 | Enable TTY1 autologin | Eligible zsh accounts | Preserve an existing managed configuration only |
 
 Run either mode as a regular user with sudo access. Full setup checks that `systemctl --user show-environment` works and that `XDG_CONFIG_HOME` is unset or set to `$HOME/.config`. The installer leaves your login shell unchanged.
@@ -85,6 +86,22 @@ The installer initializes missing Kamimusubi settings, generates missing starter
 A full install keeps the current network manager in place. It enables and starts NetworkManager only when it can verify the service state and finds no competing manager, global IP address or SSH session. A warning means [Wi-Fi controls may be unavailable](Troubleshooting.md#wi-fi-controls-are-unavailable) even if the machine has internet access.
 
 When a Bluetooth adapter is present, the installer enables and starts BlueZ. Hyprland starts [Blueman's pairing agent](../base/.config/systemd/user/hyprland-session.target.d/blueman.conf) for passkey prompts. The installer respects masked services and includes `bluez-utils` for diagnostics.
+
+## Firewall
+
+A full installation enables UFW by default. Use `./install.sh --dry-run` to preview the changes.
+
+The full install runs `ufw enable`, enables and starts `ufw.service`, then prints the active rules. It preserves existing policies and rules. **Review remote access before enabling UFW.** The installer adds no exceptions for SSH, Sunshine or other services. A new installation can block incoming connections.
+
+The installer warns and skips UFW activation if it detects an SSH session, a masked UFW unit, or an active or enabled firewalld, nftables, iptables or ip6tables service. It also skips activation if it cannot inspect those services. `--packages-only` installs the package and leaves firewall settings unchanged.
+
+On a machine that already has UFW installed, you can enable it separately from a local console. See [ArchWiki's UFW guide](https://wiki.archlinux.org/title/ufw).
+
+```bash
+sudo ufw enable
+sudo systemctl enable --now ufw.service
+sudo ufw status verbose
+```
 
 ## TTY1 autologin
 

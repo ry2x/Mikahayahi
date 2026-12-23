@@ -17,6 +17,8 @@ cd ~/dotfiles/Mikahayahi
 ./install.sh
 ```
 
+The full installer enables the [UFW firewall](docs/Installation.md#firewall) by default. Review your remote access rules before installing.
+
 ### `--dry-run`
 
 To preview packages, services and potential file conflicts, replace the last command above with the following. The preview runs without sudo, downloads or system changes.

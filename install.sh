@@ -37,7 +37,7 @@ packages=(
     qt6ct qt6-imageformats kvantum nwg-look xdg-utils libnotify gcr-4
     fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool
     pipewire-pulse pipewire-alsa pavucontrol
-    bluez bluez-utils blueman networkmanager nm-connection-editor mission-center
+    bluez bluez-utils blueman networkmanager nm-connection-editor ufw mission-center
     brightnessctl ddcutil power-profiles-daemon upower
     thunar swayimg mpv file-roller
     kitty zsh zsh-autosuggestions zsh-syntax-highlighting starship fastfetch eza bat wget
@@ -215,6 +215,38 @@ backup_theme_outputs() {
     fi
 }
 
+setup_ufw() {
+    local files loaded unit state
+    local others=(firewalld.service nftables.service iptables.service ip6tables.service)
+    if [[ -n ${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-} ]]; then
+        printf 'WARNING: SSH session detected. Skipping UFW activation.\n' >&2
+        return
+    fi
+    if ! files=$(systemctl list-unit-files --no-legend --no-pager ufw.service "${others[@]}") ||
+       ! loaded=$(systemctl list-units --plain --no-legend --no-pager --state=active,activating,reloading,deactivating "${others[@]}"); then
+        printf 'WARNING: Cannot inspect firewall services. Skipping UFW activation.\n' >&2
+        return
+    fi
+    while read -r unit state _; do
+        if [[ ( $unit == ufw.service && $state == masked* ) ||
+              ( $unit != ufw.service && $state == enabled* ) ]]; then
+            printf 'WARNING: %s is %s. Skipping UFW activation.\n' "$unit" "$state" >&2
+            return
+        fi
+    done <<<"$files"
+    if [[ -n $loaded ]]; then
+        printf 'WARNING: Another firewall is running (%s). Skipping UFW activation.\n' "${loaded%% *}" >&2
+        return
+    fi
+
+    printf '==> Enable and start ufw.service with existing rules. Remote access may be blocked.\n'
+    if ! "$dry_run"; then
+        sudo ufw enable
+        sudo systemctl enable --now ufw.service
+        sudo ufw status verbose
+    fi
+}
+
 setup_connectivity() {
     local bluetooth_dir=$1 files loaded unit state addresses adapter
     local nm=missing bt=missing conflict= nm_state=inactive bt_state=inactive
@@ -312,6 +344,7 @@ setup_desktop() {
 
     systemctl --user daemon-reload
     systemctl --user enable "${services[@]}"
+    setup_ufw
     setup_connectivity /sys/class/bluetooth
 }
 
@@ -362,6 +395,7 @@ else
     printf '==> Link base and nvim-yazi into %s, initialize Kamimusubi and missing theme files\n' "$HOME"
     printf '==> Enable for the next graphical session: %s\n' "${services[*]}"
     if "$dry_run"; then
+        setup_ufw
         setup_connectivity /sys/class/bluetooth
     fi
     if command -v stow >/dev/null; then

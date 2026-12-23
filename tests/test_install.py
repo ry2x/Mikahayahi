@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 DESKTOP_PACKAGES = {
-    "devtools", "kbd",
+    "devtools", "kbd", "ufw",
     "cachyos/zen-browser-bin", "hyprpm", "qt6-imageformats",
     "fcitx5-gtk", "fcitx5-qt", "fcitx5-configtool", "pipewire-pulse", "pipewire-alsa",
     "networkmanager", "bluez", "bluez-utils", "blueman", "nm-connection-editor", "brightnessctl", "ddcutil", "power-profiles-daemon", "upower",
@@ -81,6 +81,12 @@ if [[ $PWD == */mikahayahi-system ]]; then
 fi
 exit "${BUILD_STATUS:-0}" """)
         self.stub("systemctl", """
+if [[ $* == *firewalld.service* ]]; then
+    case $1 in
+        list-unit-files) echo "${FIREWALL_UNITS:-}"; exit "${INSPECT_STATUS:-0}" ;;
+        list-units) echo "${FIREWALL_LOADED:-}"; exit 0 ;;
+    esac
+fi
 case $1 in
     list-unit-files) echo "${UNITS-NetworkManager.service disabled
 bluetooth.service disabled}"; exit "${INSPECT_STATUS:-0}" ;;
@@ -127,10 +133,13 @@ esac""")
                 if "--packages-only" not in args:
                     expected += ["systemctl --user show-environment", f"getent passwd {os.geteuid()}"]
                     self.assertIn("Enable and start NetworkManager.service", self.output)
+                    self.assertIn("Enable and start ufw.service", self.output)
+                    self.assertIn("ufw.service", calls[-5])
+                    self.assertIn("firewalld.service", calls[-4])
                     self.assertTrue(calls[-3].startswith("systemctl list-unit-files "))
                     self.assertTrue(calls[-2].startswith("systemctl list-units "))
                     self.assertEqual(calls[-1], "ip -o address show scope global")
-                    calls = calls[:-3]
+                    calls = calls[:-5]
                 self.assertEqual(calls, expected)
                 self.assertIn("sudo ./cachyos-repo.sh", self.output)
                 self.assertIn("cachyos/sunshine", self.output)
@@ -142,8 +151,7 @@ esac""")
                 self.assertEqual("Link base" in self.output, "--packages-only" not in args)
                 self.assertEqual(list(self.home.iterdir()), [])
 
-    def test_connectivity_safeguards(self):
-        (self.root / "bluetooth/hci0").mkdir(parents=True)
+    def prepare_desktop(self):
         self.stub("stow")
         for name in (".config/hypr/matugen/matugen-hyprland.lua",
                      ".config/hypr/hyprlock/matugen/matugen-hyprlock.conf",
@@ -151,6 +159,39 @@ esac""")
             file = self.home / name
             file.parent.mkdir(parents=True)
             file.touch()
+
+    def test_full_install_enables_ufw_by_default_and_preserves_rules(self):
+        self.prepare_desktop()
+        for units in ("", "ufw.service disabled", "ufw.service enabled"):
+            with self.subTest(units=units):
+                self.log.write_text("")
+                calls = self.invoke(LOGIN_SHELL="/bin/bash", FIREWALL_UNITS=units)
+                self.assertEqual([c for c in calls if c.startswith("sudo ufw ") or
+                                  (c.startswith("sudo systemctl ") and "ufw.service" in c)], [
+                    "sudo ufw enable", "sudo systemctl enable --now ufw.service",
+                    "sudo ufw status verbose",
+                ])
+
+    def test_unsafe_ufw_setup_skips_activation(self):
+        self.prepare_desktop()
+        for env in [
+            {"SSH_CONNECTION": "remote"},
+            {"FIREWALL_UNITS": "ufw.service masked"},
+            {"FIREWALL_UNITS": "ip6tables.service enabled"},
+            {"FIREWALL_LOADED": "nftables.service loaded active exited"},
+            {"INSPECT_STATUS": "1"},
+        ]:
+            with self.subTest(env=env):
+                self.log.write_text("")
+                calls = self.invoke(LOGIN_SHELL="/bin/bash", **env)
+                self.assertIn("Skipping UFW activation", self.errors)
+                self.assertFalse(any(c.startswith("sudo ufw ") or
+                                     (c.startswith("sudo systemctl ") and "ufw.service" in c)
+                                     for c in calls))
+
+    def test_connectivity_safeguards(self):
+        (self.root / "bluetooth/hci0").mkdir(parents=True)
+        self.prepare_desktop()
         nm = "sudo systemctl enable --now NetworkManager.service"
         bt = "sudo systemctl enable --now bluetooth.service"
         for env, expected in [
@@ -171,7 +212,8 @@ esac""")
             with self.subTest(env=env):
                 self.log.write_text("")
                 calls = self.invoke(LOGIN_SHELL="/bin/bash", **env)
-                self.assertEqual([c for c in calls if c.startswith("sudo systemctl")], expected)
+                self.assertEqual([c for c in calls if c.startswith("sudo systemctl")
+                                  and "ufw.service" not in c], expected)
         self.log.write_text("")
         self.invoke("--dry-run", UNITS="")
         self.assertIn("Enable and start bluetooth.service", self.output)
@@ -408,7 +450,7 @@ esac""")
         self.assertIn("Wants=blueman-applet.service", (user_units / "hyprland-session.target.d/blueman.conf").read_text())
         self.assertIn("PartOf=hyprland-session.target", (user_units / "blueman-applet.service.d/hyprland.conf").read_text())
         self.assertIn("sudo systemctl enable --now NetworkManager.service", calls)
-        calls = [c for c in calls if not c.startswith(("systemctl list-", "ip ", "sudo systemctl "))]
+        calls = [c for c in calls if not c.startswith(("systemctl list-", "ip ", "sudo systemctl ", "sudo ufw "))]
         self.assertEqual(calls[-6:-3], ["building mikahayahi-remote-desktop", "kamimusubi init-config",
                                        "systemctl --user daemon-reload"])
         self.assertTrue(calls[-3].startswith("systemctl --user enable kamimusubi.service "))
