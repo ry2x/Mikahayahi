@@ -146,6 +146,17 @@ class BootGuardTest(unittest.TestCase):
         subprocess.run(["/usr/bin/sh", "-c", cmd], env=self.env, check=True, timeout=3)
         self.assertEqual((self.home / "discord-args").read_text().strip(), "--start-minimized")
 
+    def test_autostart_discord_uses_oncord_directly_for_wrapper(self):
+        cmd = next(c for c in self.load_autostart_commands() if "discord" in c)
+        self.stub(
+            "discord",
+            '# oncord-launcher: opens Discord with oncord.\necho "wrapper $*" > "$HOME/discord-args"',
+        )
+        self.stub("oncord", 'echo "$*" > "$HOME/oncord-args"')
+        subprocess.run(["/usr/bin/sh", "-c", cmd], env=self.env, check=True, timeout=3)
+        self.assertEqual((self.home / "oncord-args").read_text().strip(), "--start-minimized")
+        self.assertFalse((self.home / "discord-args").exists())
+
     def test_autostart_clears_watchdog_when_alive(self):
         cmds = self.load_autostart_commands()
         watchdog_cmd = next(c for c in cmds if "clear-boot-watchdog.sh" in c)
